@@ -1,0 +1,12 @@
+{
+  "crons": [
+    {
+      "path": "/api/cron/payment-retries",
+      "schedule": "0 * * * *"
+    },
+    {
+      "path": "/api/cron/process-payment-retries",
+      "schedule": "0 * * * *"
+    }
+  ]
+}

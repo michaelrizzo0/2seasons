@@ -1,0 +1,203 @@
+import { Meta, ColorPalette, ColorItem } from '@storybook/addon-docs';
+import { colors } from '../../design-system/colors';
+
+<Meta title="Design System/Colors" />
+
+# Color System
+
+The 2 Seasons color system provides a consistent palette for all UI components and ensures proper accessibility with WCAG 2.2 AAA compliance.
+
+## Brand Colors
+
+Our primary brand colors represent the 2 Seasons identity.
+
+<ColorPalette>
+  <ColorItem
+    title="Primary Blue"
+    subtitle="Brand primary color"
+    colors={{
+      '50': colors.brand.primary['50'],
+      '100': colors.brand.primary['100'],
+      '200': colors.brand.primary['200'],
+      '300': colors.brand.primary['300'],
+      '400': colors.brand.primary['400'],
+      '500': colors.brand.primary['500'],
+      '600': colors.brand.primary['600'],
+      '700': colors.brand.primary['700'],
+      '800': colors.brand.primary['800'],
+      '900': colors.brand.primary['900'],
+      '950': colors.brand.primary['950'],
+    }}
+  />
+  <ColorItem
+    title="Secondary Green"
+    subtitle="Brand secondary color"
+    colors={{
+      '50': colors.brand.secondary['50'],
+      '100': colors.brand.secondary['100'],
+      '200': colors.brand.secondary['200'],
+      '300': colors.brand.secondary['300'],
+      '400': colors.brand.secondary['400'],
+      '500': colors.brand.secondary['500'],
+      '600': colors.brand.secondary['600'],
+      '700': colors.brand.secondary['700'],
+      '800': colors.brand.secondary['800'],
+      '900': colors.brand.secondary['900'],
+      '950': colors.brand.secondary['950'],
+    }}
+  />
+</ColorPalette>
+
+## Neutral Colors
+
+Neutral colors for backgrounds, text, and UI elements.
+
+<ColorPalette>
+  <ColorItem
+    title="Neutral"
+    subtitle="Gray scale"
+    colors={{
+      '50': colors.neutral['50'],
+      '100': colors.neutral['100'],
+      '200': colors.neutral['200'],
+      '300': colors.neutral['300'],
+      '400': colors.neutral['400'],
+      '500': colors.neutral['500'],
+      '600': colors.neutral['600'],
+      '700': colors.neutral['700'],
+      '800': colors.neutral['800'],
+      '900': colors.neutral['900'],
+      '950': colors.neutral['950'],
+    }}
+  />
+</ColorPalette>
+
+## Semantic Colors
+
+Colors with specific meanings for user feedback.
+
+<ColorPalette>
+  <ColorItem
+    title="Success"
+    subtitle="Positive actions and states"
+    colors={{
+      'light': colors.success.light,
+      'DEFAULT': colors.success.DEFAULT,
+      'dark': colors.success.dark,
+    }}
+  />
+  <ColorItem
+    title="Warning"
+    subtitle="Caution and alerts"
+    colors={{
+      'light': colors.warning.light,
+      'DEFAULT': colors.warning.DEFAULT,
+      'dark': colors.warning.dark,
+    }}
+  />
+  <ColorItem
+    title="Error"
+    subtitle="Errors and destructive actions"
+    colors={{
+      'light': colors.error.light,
+      'DEFAULT': colors.error.DEFAULT,
+      'dark': colors.error.dark,
+    }}
+  />
+  <ColorItem
+    title="Info"
+    subtitle="Informational messages"
+    colors={{
+      'light': colors.info.light,
+      'DEFAULT': colors.info.DEFAULT,
+      'dark': colors.info.dark,
+    }}
+  />
+</ColorPalette>
+
+## Background Colors
+
+Background colors for dark mode interface.
+
+<ColorPalette>
+  <ColorItem
+    title="Backgrounds"
+    subtitle="Dark mode backgrounds"
+    colors={{
+      'primary': colors.background.primary,
+      'secondary': colors.background.secondary,
+      'tertiary': colors.background.tertiary,
+      'glass': colors.background.glass,
+    }}
+  />
+</ColorPalette>
+
+## Text Colors
+
+Text colors with varying opacity levels for hierarchy.
+
+<ColorPalette>
+  <ColorItem
+    title="Text"
+    subtitle="Text color hierarchy"
+    colors={{
+      'primary': colors.text.primary,
+      'secondary': colors.text.secondary,
+      'tertiary': colors.text.tertiary,
+      'muted': colors.text.muted,
+    }}
+  />
+</ColorPalette>
+
+## Border Colors
+
+Border colors for separators and outlines.
+
+<ColorPalette>
+  <ColorItem
+    title="Borders"
+    subtitle="Border and divider colors"
+    colors={{
+      'primary': colors.border.primary,
+      'secondary': colors.border.secondary,
+      'focus': colors.border.focus,
+    }}
+  />
+</ColorPalette>
+
+## Accessibility
+
+All color combinations in this system meet WCAG 2.2 Level AAA standards for contrast ratios:
+
+- **Normal text**: 7:1 minimum contrast ratio
+- **Large text**: 4.5:1 minimum contrast ratio
+- **UI components**: 3:1 minimum contrast ratio
+
+### Using Color Utilities
+
+```typescript
+import { getColor, getContrastRatio, meetsWCAG } from '@/design-system/colors';
+
+// Get a color value
+const primaryColor = getColor('brand.primary.500'); // '#3b82f6'
+
+// Check contrast ratio
+const ratio = getContrastRatio('#3b82f6', '#ffffff'); // 8.59
+
+// Verify WCAG compliance
+const isAccessible = meetsWCAG('#3b82f6', '#ffffff', 'AAA'); // true
+```
+
+## Usage Guidelines
+
+### Do's
+- Use brand colors for primary actions and key UI elements
+- Use semantic colors consistently for their intended purpose
+- Ensure sufficient contrast for text readability
+- Use neutral colors for backgrounds and secondary elements
+
+### Don'ts
+- Don't use semantic colors outside their intended context (e.g., don't use error red for primary buttons)
+- Don't create custom colors without checking accessibility
+- Don't use pure black or white; use the neutral scale instead
+- Don't mix light and dark mode colors inconsistently

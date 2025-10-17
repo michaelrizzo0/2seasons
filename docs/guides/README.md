@@ -1,0 +1,20 @@
+# Operations & Guide Index
+
+This directory centralises the living documentation used for daily operations, migrations, and quickstarts.
+
+## Key Guides
+
+- **Access & Operations** – [`ACCESS_AND_OPERATIONS.md`](./ACCESS_AND_OPERATIONS.md)
+- **Admin Account Management** – [`CREATE_ADMIN_ACCOUNT.md`](./CREATE_ADMIN_ACCOUNT.md)
+- **Supabase Migrations** – [`MIGRATION_APPLY_INSTRUCTIONS.md`](./MIGRATION_APPLY_INSTRUCTIONS.md) & [`MIGRATION_FIXES_APPLIED.md`](./MIGRATION_FIXES_APPLIED.md)
+- **Metrics** – [`METRICS_QUICKSTART.md`](./METRICS_QUICKSTART.md)
+- **Logging** – [`QUICK_START_LOGGING.md`](./QUICK_START_LOGGING.md)
+- **Payments** – [`PAYMENT_QUICK_START.md`](./PAYMENT_QUICK_START.md), [`PAYMENT_RETRY_DUNNING_README.md`](./PAYMENT_RETRY_DUNNING_README.md), [`PAYMENT_FILES_INDEX.md`](./PAYMENT_FILES_INDEX.md)
+- **Integrations** – [`INTEGRATION_QUICK_REFERENCE.md`](./INTEGRATION_QUICK_REFERENCE.md), [`QUICKBOOKS_QUICK_START.md`](./QUICKBOOKS_QUICK_START.md), [`QUICKBOOKS_SYNC_IMPLEMENTATION.md`](./QUICKBOOKS_SYNC_IMPLEMENTATION.md)
+- **Team Onboarding** – [`TRAINING_ONBOARDING_COMPLETE.md`](./TRAINING_ONBOARDING_COMPLETE.md)
+- **General Reference** – [`QUICK_REFERENCE.md`](./QUICK_REFERENCE.md), [`UNIFIED_LOGIN_IMPLEMENTATION_SUMMARY.md`](./UNIFIED_LOGIN_IMPLEMENTATION_SUMMARY.md)
+- **Household Access Plan** – [`ACCOUNT_LINKING_PLAN.md`](./ACCOUNT_LINKING_PLAN.md)
+
+---
+
+**Last updated:** October 2025

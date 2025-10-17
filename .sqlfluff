@@ -1,0 +1,8 @@
+[sqlfluff]
+dialect = postgres
+templater = raw
+exclude_rules = LT01,LT02,LT03,LT05,LT08,LT09,LT11,LT14,RF01,RF02,RF03,RF04,RF05,RF06,AL01,AL03,AL04,ST01,ST05,ST06,ST07,ST09,CP01,CP02,CP03,CP04,CP05,AM03,AM04,AM05,AM06
+large_file_skip_byte_limit = 50000
+
+[rules]
+tab_space_size = 2

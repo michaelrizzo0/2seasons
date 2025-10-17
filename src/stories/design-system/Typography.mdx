@@ -1,0 +1,317 @@
+import { Meta, Typeset } from '@storybook/addon-docs';
+import { typography, textStyles } from '../../design-system/typography';
+
+<Meta title="Design System/Typography" />
+
+# Typography
+
+The 2 Seasons typography system provides a consistent type scale and text styles for optimal readability and hierarchy.
+
+## Font Families
+
+### Sans Serif (Primary)
+Used for all UI text, headings, and body content.
+
+```css
+font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+```
+
+### Monospace (Code)
+Used for code snippets and technical content.
+
+```css
+font-family: 'Fira Code', 'Courier New', monospace;
+```
+
+## Font Sizes
+
+Our type scale follows a harmonious progression for visual hierarchy.
+
+<Typeset
+  fontSizes={[
+    Number(typography.fontSize.xs.replace('rem', '')) * 16,
+    Number(typography.fontSize.sm.replace('rem', '')) * 16,
+    Number(typography.fontSize.base.replace('rem', '')) * 16,
+    Number(typography.fontSize.lg.replace('rem', '')) * 16,
+    Number(typography.fontSize.xl.replace('rem', '')) * 16,
+    Number(typography.fontSize['2xl'].replace('rem', '')) * 16,
+    Number(typography.fontSize['3xl'].replace('rem', '')) * 16,
+    Number(typography.fontSize['4xl'].replace('rem', '')) * 16,
+    Number(typography.fontSize['5xl'].replace('rem', '')) * 16,
+  ]}
+  fontWeight={typography.fontWeight.normal}
+  sampleText="The quick brown fox jumps over the lazy dog"
+  fontFamily={typography.fontFamily.sans.join(', ')}
+/>
+
+## Font Weights
+
+- **Light (300)**: Rarely used, for special emphasis
+- **Normal (400)**: Default body text
+- **Medium (500)**: Subtle emphasis, labels
+- **Semibold (600)**: Section headings, important UI elements
+- **Bold (700)**: Primary headings, strong emphasis
+- **Extrabold (800)**: Display text, hero headings
+
+## Text Styles
+
+Pre-configured text styles for common patterns.
+
+### Display Styles
+
+For hero sections and large headlines.
+
+<div style={{ background: '#0a0a0a', padding: '2rem', borderRadius: '1rem', marginBottom: '2rem' }}>
+  <div style={{
+    fontSize: textStyles['display-large'].fontSize,
+    fontWeight: textStyles['display-large'].fontWeight,
+    lineHeight: textStyles['display-large'].lineHeight,
+    letterSpacing: textStyles['display-large'].letterSpacing,
+    color: 'white',
+    marginBottom: '1rem'
+  }}>
+    Display Large
+  </div>
+  <div style={{
+    fontSize: textStyles['display-medium'].fontSize,
+    fontWeight: textStyles['display-medium'].fontWeight,
+    lineHeight: textStyles['display-medium'].lineHeight,
+    letterSpacing: textStyles['display-medium'].letterSpacing,
+    color: 'white',
+    marginBottom: '1rem'
+  }}>
+    Display Medium
+  </div>
+  <div style={{
+    fontSize: textStyles['display-small'].fontSize,
+    fontWeight: textStyles['display-small'].fontWeight,
+    lineHeight: textStyles['display-small'].lineHeight,
+    color: 'white'
+  }}>
+    Display Small
+  </div>
+</div>
+
+### Heading Styles
+
+For page and section headings.
+
+<div style={{ background: '#0a0a0a', padding: '2rem', borderRadius: '1rem', marginBottom: '2rem' }}>
+  <h1 style={{
+    fontSize: textStyles['heading-1'].fontSize,
+    fontWeight: textStyles['heading-1'].fontWeight,
+    lineHeight: textStyles['heading-1'].lineHeight,
+    color: 'white',
+    marginBottom: '0.5rem'
+  }}>
+    Heading 1
+  </h1>
+  <h2 style={{
+    fontSize: textStyles['heading-2'].fontSize,
+    fontWeight: textStyles['heading-2'].fontWeight,
+    lineHeight: textStyles['heading-2'].lineHeight,
+    color: 'white',
+    marginBottom: '0.5rem'
+  }}>
+    Heading 2
+  </h2>
+  <h3 style={{
+    fontSize: textStyles['heading-3'].fontSize,
+    fontWeight: textStyles['heading-3'].fontWeight,
+    lineHeight: textStyles['heading-3'].lineHeight,
+    color: 'white',
+    marginBottom: '0.5rem'
+  }}>
+    Heading 3
+  </h3>
+  <h4 style={{
+    fontSize: textStyles['heading-4'].fontSize,
+    fontWeight: textStyles['heading-4'].fontWeight,
+    lineHeight: textStyles['heading-4'].lineHeight,
+    color: 'white',
+    marginBottom: '0.5rem'
+  }}>
+    Heading 4
+  </h4>
+  <h5 style={{
+    fontSize: textStyles['heading-5'].fontSize,
+    fontWeight: textStyles['heading-5'].fontWeight,
+    lineHeight: textStyles['heading-5'].lineHeight,
+    color: 'white',
+    marginBottom: '0.5rem'
+  }}>
+    Heading 5
+  </h5>
+  <h6 style={{
+    fontSize: textStyles['heading-6'].fontSize,
+    fontWeight: textStyles['heading-6'].fontWeight,
+    lineHeight: textStyles['heading-6'].lineHeight,
+    color: 'white'
+  }}>
+    Heading 6
+  </h6>
+</div>
+
+### Body Styles
+
+For paragraphs and general content.
+
+<div style={{ background: '#0a0a0a', padding: '2rem', borderRadius: '1rem', marginBottom: '2rem' }}>
+  <p style={{
+    fontSize: textStyles['body-large'].fontSize,
+    fontWeight: textStyles['body-large'].fontWeight,
+    lineHeight: textStyles['body-large'].lineHeight,
+    color: 'rgba(255, 255, 255, 0.8)',
+    marginBottom: '1rem'
+  }}>
+    Body Large: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+  </p>
+  <p style={{
+    fontSize: textStyles['body-base'].fontSize,
+    fontWeight: textStyles['body-base'].fontWeight,
+    lineHeight: textStyles['body-base'].lineHeight,
+    color: 'rgba(255, 255, 255, 0.8)',
+    marginBottom: '1rem'
+  }}>
+    Body Base: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+  </p>
+  <p style={{
+    fontSize: textStyles['body-small'].fontSize,
+    fontWeight: textStyles['body-small'].fontWeight,
+    lineHeight: textStyles['body-small'].lineHeight,
+    color: 'rgba(255, 255, 255, 0.8)'
+  }}>
+    Body Small: Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+  </p>
+</div>
+
+### Label Styles
+
+For form labels, UI labels, and small text.
+
+<div style={{ background: '#0a0a0a', padding: '2rem', borderRadius: '1rem', marginBottom: '2rem' }}>
+  <div style={{
+    fontSize: textStyles['label-large'].fontSize,
+    fontWeight: textStyles['label-large'].fontWeight,
+    lineHeight: textStyles['label-large'].lineHeight,
+    color: 'white',
+    marginBottom: '0.5rem'
+  }}>
+    Label Large
+  </div>
+  <div style={{
+    fontSize: textStyles['label-medium'].fontSize,
+    fontWeight: textStyles['label-medium'].fontWeight,
+    lineHeight: textStyles['label-medium'].lineHeight,
+    color: 'white',
+    marginBottom: '0.5rem'
+  }}>
+    Label Medium
+  </div>
+  <div style={{
+    fontSize: textStyles['label-small'].fontSize,
+    fontWeight: textStyles['label-small'].fontWeight,
+    lineHeight: textStyles['label-small'].lineHeight,
+    letterSpacing: textStyles['label-small'].letterSpacing,
+    color: 'white'
+  }}>
+    Label Small
+  </div>
+</div>
+
+### Utility Styles
+
+Special purpose text styles.
+
+<div style={{ background: '#0a0a0a', padding: '2rem', borderRadius: '1rem', marginBottom: '2rem' }}>
+  <div style={{
+    fontSize: textStyles.caption.fontSize,
+    fontWeight: textStyles.caption.fontWeight,
+    lineHeight: textStyles.caption.lineHeight,
+    color: 'rgba(255, 255, 255, 0.6)',
+    marginBottom: '1rem'
+  }}>
+    Caption: Small descriptive text
+  </div>
+  <div style={{
+    fontSize: textStyles.overline.fontSize,
+    fontWeight: textStyles.overline.fontWeight,
+    lineHeight: textStyles.overline.lineHeight,
+    letterSpacing: textStyles.overline.letterSpacing,
+    textTransform: textStyles.overline.textTransform,
+    color: 'rgba(255, 255, 255, 0.6)',
+    marginBottom: '1rem'
+  }}>
+    Overline: Category Label
+  </div>
+  <code style={{
+    fontSize: textStyles.code.fontSize,
+    fontWeight: textStyles.code.fontWeight,
+    lineHeight: textStyles.code.lineHeight,
+    fontFamily: textStyles.code.fontFamily,
+    color: '#22c55e',
+    background: 'rgba(34, 197, 94, 0.1)',
+    padding: '0.25rem 0.5rem',
+    borderRadius: '0.25rem'
+  }}>
+    const example = "code style";
+  </code>
+</div>
+
+## Line Heights
+
+- **Tight (1.25)**: Large headings, display text
+- **Normal (1.5)**: Default for most text
+- **Relaxed (1.75)**: Long-form body content
+- **Loose (2)**: Special cases requiring extra spacing
+
+## Letter Spacing
+
+- **Tighter (-0.05em)**: Large display text
+- **Tight (-0.025em)**: Headings
+- **Normal (0em)**: Default body text
+- **Wide (0.025em)**: Small labels, improve readability
+- **Wider (0.05em)**: Overlines, all-caps text
+
+## Usage in Code
+
+```typescript
+import { typography, textStyles, getTextStyle } from '@/design-system/typography';
+
+// Use typography tokens
+const fontSize = typography.fontSize.lg; // '1.125rem'
+const fontWeight = typography.fontWeight.semibold; // 600
+
+// Use predefined text styles
+const headingStyle = textStyles['heading-1'];
+// {
+//   fontSize: '2.25rem',
+//   fontWeight: 700,
+//   lineHeight: 1.25
+// }
+
+// Get text style helper
+const style = getTextStyle('body-base');
+```
+
+## Accessibility Guidelines
+
+- Maintain minimum font size of 16px (1rem) for body text to prevent iOS zoom
+- Use sufficient line height (1.5+) for readability
+- Ensure proper contrast ratios between text and background
+- Use semantic HTML headings (h1-h6) with appropriate text styles
+- Avoid using text in images; use live text instead
+
+## Best Practices
+
+### Do's
+- Use the predefined text styles for consistency
+- Maintain proper heading hierarchy (h1 → h2 → h3)
+- Use appropriate line height for text length
+- Add letter spacing to all-caps text for readability
+
+### Don'ts
+- Don't use more than 3 font weights in a single interface
+- Don't skip heading levels (e.g., h1 → h3)
+- Don't use font sizes smaller than 12px (0.75rem)
+- Don't use tight line height for long paragraphs

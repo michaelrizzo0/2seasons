@@ -1,0 +1,172 @@
+2SEASONS HVAC - INTEGRATION SYSTEM FILE STRUCTURE
+==================================================
+
+DATABASE MIGRATION
+==================
+supabase/migrations/
+└── 20241014000005_integrations_system.sql (574 lines)
+    ├── 11 database tables
+    ├── RLS policies
+    ├── Triggers & functions
+    └── Indexes
+
+SHARED INFRASTRUCTURE
+=====================
+src/lib/integrations/
+├── types.ts (454 lines)
+│   └── All TypeScript interfaces & types
+├── config.ts (362 lines)
+│   └── OAuth configs, API configs, rate limits
+├── utils.ts (498 lines)
+│   └── Logging, retry, error handling, rate limiting
+└── index.ts (77 lines)
+    └── Central exports & IntegrationManager
+
+QUICKBOOKS INTEGRATION
+======================
+src/lib/integrations/quickbooks/
+├── auth.ts (329 lines)
+│   ├── OAuth 2.0 with PKCE
+│   ├── Token exchange & refresh
+│   ├── Connection storage
+│   └── Validation
+├── sync.ts (545 lines)
+│   ├── Customer sync (bidirectional)
+│   ├── Invoice sync
+│   ├── Payment sync
+│   └── QuickBooks API client
+└── webhooks.ts (192 lines)
+    ├── Webhook verification
+    ├── Event processing
+    └── Registration/unregistration
+
+src/app/api/integrations/quickbooks/
+├── oauth/route.ts (109 lines)
+│   ├── GET: OAuth callback
+│   └── POST: Initiate OAuth
+├── sync/route.ts (155 lines)
+│   ├── POST: Trigger sync
+│   └── GET: Sync history
+└── webhook/route.ts (70 lines)
+    └── POST: Receive webhooks
+
+GOOGLE CALENDAR INTEGRATION
+============================
+src/lib/integrations/google-calendar/
+├── auth.ts (249 lines)
+│   ├── OAuth 2.0 with PKCE
+│   ├── Token management
+│   └── Connection storage
+├── sync.ts (231 lines)
+│   ├── Booking to calendar sync
+│   ├── Event CRUD operations
+│   └── Google Calendar API client
+└── webhooks.ts (107 lines)
+    ├── Watch calendar changes
+    ├── Process notifications
+    └── Channel management
+
+src/app/api/integrations/google-calendar/
+├── oauth/route.ts (63 lines)
+│   ├── GET: OAuth callback
+│   └── POST: Initiate OAuth
+├── sync/route.ts (25 lines)
+│   └── POST: Sync bookings
+└── webhook/route.ts (21 lines)
+    └── POST: Receive notifications
+
+ZAPIER INTEGRATION
+==================
+src/lib/integrations/zapier/
+├── webhooks.ts (137 lines)
+│   ├── Send events to Zapier
+│   ├── Subscribe/unsubscribe hooks
+│   └── Filter management
+└── triggers.ts (153 lines)
+    ├── 11 trigger definitions
+    ├── Sample data
+    └── Trigger metadata
+
+src/app/api/integrations/zapier/
+├── hooks/route.ts (40 lines)
+│   ├── POST: Subscribe
+│   └── DELETE: Unsubscribe
+└── triggers/[trigger]/route.ts (26 lines)
+    └── GET: Trigger info & samples
+
+SLACK INTEGRATION
+=================
+src/lib/integrations/slack/
+├── auth.ts (112 lines)
+│   ├── OAuth 2.0
+│   ├── Token exchange
+│   └── Connection storage
+├── client.ts (95 lines)
+│   ├── Slack API client
+│   ├── Post messages
+│   └── List channels
+└── notifications.ts (324 lines)
+    ├── 6 notification templates
+    ├── Emergency service
+    ├── High-priority booking
+    ├── Negative review
+    ├── Payment failed
+    ├── SLO violation
+    └── System alert
+
+src/app/api/integrations/slack/
+├── oauth/route.ts (22 lines)
+│   └── GET: OAuth callback
+└── notify/route.ts (25 lines)
+    └── POST: Send notification
+
+WEATHER INTEGRATION
+===================
+src/lib/integrations/weather/
+├── client.ts (190 lines)
+│   ├── OpenWeatherMap client
+│   ├── Current conditions
+│   ├── 7-day forecast
+│   ├── Weather alerts
+│   └── Emergency detection
+├── alerts.ts (124 lines)
+│   ├── Monitor weather alerts
+│   ├── Alert notifications
+│   ├── Acknowledgment system
+│   └── Location tracking
+└── scheduling.ts (229 lines)
+    ├── Optimal scheduling windows
+    ├── Work suitability checks
+    ├── Service recommendations
+    └── Emergency demand prediction
+
+src/app/api/integrations/weather/
+├── alerts/route.ts (37 lines)
+│   ├── GET: Active alerts
+│   └── POST: Acknowledge alert
+└── forecast/route.ts (32 lines)
+    └── GET: Weather data (current/forecast/scheduling/demand)
+
+SUMMARY
+=======
+Total Files: 31
+Total Lines: 5,607
+
+Distribution:
+- Database: 574 lines (10.2%)
+- Shared: 1,391 lines (24.8%)
+- QuickBooks: 1,400 lines (25.0%)
+- Google Calendar: 696 lines (12.4%)
+- Zapier: 356 lines (6.3%)
+- Slack: 578 lines (10.3%)
+- Weather: 612 lines (10.9%)
+
+Integration Features:
+✓ OAuth 2.0 with PKCE
+✓ Automatic token refresh
+✓ Webhook handling
+✓ Error tracking
+✓ Health monitoring
+✓ Rate limiting
+✓ Retry logic
+✓ Comprehensive logging

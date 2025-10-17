@@ -1,0 +1,1009 @@
+@import "tailwindcss";
+
+/* ---------------------------------------
+   Theme tokens
+---------------------------------------- */
+:root{
+  /* Base colors */
+  --background:#0a0a0a;
+  --foreground:#ededed;
+  --accent:#0a84ff;
+  --surface: color-mix(in oklab, var(--background) 86%, white 14%);
+  --border:  color-mix(in oklab, var(--foreground) 18%, transparent);
+  --muted:   color-mix(in oklab, var(--foreground) 60%, transparent);
+  --shadow-glass: 0 10px 30px rgba(0,0,0,.18);
+  --radius-xl2: 1rem;
+
+  /* Typography System - Apple-inspired responsive type scale */
+  --font-sans: Inter, system-ui, -apple-system, 'SF Pro Display', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+
+  /* Mobile-first font sizes (base: <640px) */
+  --fs-display: 28px;    /* Hero / Large Title */
+  --fs-title: 20px;      /* Page titles */
+  --fs-body: 16px;       /* Default text */
+  --fs-footnote: 13px;   /* Meta / labels */
+  --fs-caption: 12px;    /* Helper text */
+
+  /* Line heights - optimized for readability */
+  --lh-display: 1.15;    /* Tight for headlines */
+  --lh-title: 1.25;      /* Section headers */
+  --lh-body: 1.5;        /* Comfortable reading */
+  --lh-small: 1.4;       /* Compact for meta */
+
+  /* Letter spacing */
+  --ls-tight: -0.01em;   /* Large titles only */
+  --ls-normal: 0;        /* Default */
+
+  /* Spacing System - Apple 8pt grid rhythm */
+  --space-1: 0.25rem;    /* 4px */
+  --space-2: 0.5rem;     /* 8px */
+  --space-3: 0.75rem;    /* 12px */
+  --space-4: 1rem;       /* 16px */
+  --space-5: 1.5rem;     /* 24px */
+  --space-6: 2rem;       /* 32px */
+  --space-8: 3rem;       /* 48px */
+  --space-10: 4rem;      /* 64px */
+
+  /* Animation timing - Apple-inspired easing curves */
+  --ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --ease-spring: cubic-bezier(0.68, -0.55, 0.265, 1.55);
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --duration-slow: 350ms;
+
+  /* HVAC Brand Colors */
+  --brand-primary: #0066CC;      /* Trust Blue - reliability, professionalism */
+  --brand-secondary: #FF6B35;    /* Warm Orange - heating, energy */
+  --brand-accent: #00A8E8;       /* Cool Cyan - cooling, freshness */
+  --brand-success: #10B981;      /* Green - efficiency, eco-friendly */
+  --brand-warning: #F59E0B;      /* Amber - caution, maintenance */
+  --brand-danger: #EF4444;       /* Red - emergency, urgent */
+
+  /* Status Colors */
+  --status-scheduled: #3B82F6;   /* Blue */
+  --status-in-progress: #F59E0B; /* Amber */
+  --status-completed: #10B981;   /* Green */
+  --status-cancelled: #6B7280;   /* Gray */
+  --status-emergency: #EF4444;   /* Red */
+
+  /* Equipment Type Colors */
+  --equipment-furnace: #F97316;  /* Orange */
+  --equipment-ac: #0EA5E9;       /* Sky Blue */
+  --equipment-heat-pump: #8B5CF6; /* Purple */
+  --equipment-mini-split: #06B6D4; /* Cyan */
+  --equipment-thermostat: #FBBF24; /* Yellow */
+
+  /* Gradients */
+  --gradient-primary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --gradient-warm: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  --gradient-cool: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  --gradient-success: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+}
+
+/* TABLET (≥640px) - Apple-inspired tablet typography */
+@media (min-width: 640px) {
+  :root {
+    --fs-display: 30px;  /* Large Title */
+    --fs-title: 21px;    /* Title */
+    --fs-body: 16px;     /* Body unchanged */
+    /* Footnote & Caption unchanged */
+  }
+}
+
+/* DESKTOP (≥1024px) - Desktop refinements */
+@media (min-width: 1024px) {
+  :root {
+    --fs-display: 32px;
+    --fs-title: 22px;
+    --fs-body: 17px;
+  }
+}
+
+@media (prefers-color-scheme: light){
+  :root{
+    --background:#FAFAFA;
+    --foreground:#1F1F1F;
+    --accent:#0066CC;
+    --surface: color-mix(in oklab, var(--background) 100%, white 0%);
+    --border:  color-mix(in oklab, var(--foreground) 15%, transparent);
+    --muted:   color-mix(in oklab, var(--foreground) 55%, transparent);
+  }
+
+  /* Light mode specific overrides */
+  .glass{
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(0, 0, 0, 0.10);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.06), 0 2px 6px rgba(0,0,0,0.04);
+  }
+
+  .nav-chrome{
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+
+  .site-footer{
+    background: rgba(245, 245, 245, 0.95);
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+    color: var(--foreground);
+  }
+
+  .btn-outline{
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--foreground);
+    border: 1px solid rgba(0, 0, 0, 0.15);
+  }
+
+  .btn-outline:hover{
+    border-color: var(--accent);
+    background: rgba(255, 255, 255, 1);
+  }
+
+  .site-search{
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    color: var(--foreground);
+  }
+
+  .site-search::placeholder{
+    color: rgba(0, 0, 0, 0.40);
+  }
+
+  /* Add dark borders to header in light mode */
+  .site-header{
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+  }
+
+  /* Button styling for light mode */
+  .btn-primary{
+    background: var(--accent);
+    color: white;
+    border: 1px solid var(--accent);
+  }
+
+  /* Form inputs in light mode */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  textarea,
+  select {
+    background: rgba(255, 255, 255, 0.98);
+    border: 1px solid rgba(0, 0, 0, 0.18);
+    color: var(--foreground);
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+  textarea:focus,
+  select:focus {
+    background: rgba(255, 255, 255, 1);
+    border-color: var(--accent);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: rgba(0, 0, 0, 0.45);
+  }
+
+  /* Pill and input-pill in light mode */
+  .pill, .input-pill {
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid rgba(0, 0, 0, 0.15);
+    color: var(--foreground);
+  }
+}
+
+/* Base */
+html {
+  font-size: 100%; /* Respect user preferences */
+}
+html, body{
+  background:var(--background);
+  color:var(--foreground);
+  font-family: var(--font-sans);
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+* { box-sizing: border-box; }
+
+/* ---------------------------------------
+   Typography Utilities - Apple-inspired
+---------------------------------------- */
+.text-display {
+  font: 700 var(--fs-display)/var(--lh-display) var(--font-sans);
+  letter-spacing: var(--ls-tight);
+}
+
+.text-title {
+  font: 600 var(--fs-title)/var(--lh-title) var(--font-sans);
+  letter-spacing: var(--ls-normal);
+}
+
+.text-body {
+  font: 400 var(--fs-body)/var(--lh-body) var(--font-sans);
+  letter-spacing: var(--ls-normal);
+}
+
+.text-footnote {
+  font: 400 var(--fs-footnote)/var(--lh-small) var(--font-sans);
+  letter-spacing: var(--ls-normal);
+  opacity: 0.8;
+}
+
+.text-caption {
+  font: 400 var(--fs-caption)/var(--lh-small) var(--font-sans);
+  letter-spacing: var(--ls-normal);
+  opacity: 0.7;
+}
+
+/* Semantic HTML elements */
+h1 {
+  font: 700 var(--fs-display)/var(--lh-display) var(--font-sans);
+  letter-spacing: var(--ls-tight);
+  margin: 0;
+}
+h2 {
+  font: 600 var(--fs-title)/var(--lh-title) var(--font-sans);
+  margin: 0;
+}
+h3 {
+  font: 600 calc(var(--fs-body) * 1.1)/var(--lh-title) var(--font-sans);
+  margin: 0;
+}
+p {
+  font: 400 var(--fs-body)/var(--lh-body) var(--font-sans);
+  margin: 0;
+}
+small {
+  font: 400 var(--fs-footnote)/var(--lh-small) var(--font-sans);
+  opacity: 0.8;
+}
+
+/* ---------------------------------------
+   Glass + chrome
+---------------------------------------- */
+.glass{
+  background: var(--surface);
+  border:1px solid var(--border);
+  backdrop-filter: saturate(140%) blur(18px);
+  -webkit-backdrop-filter: saturate(140%) blur(18px);
+  border-radius: var(--radius-xl2);
+  box-shadow: var(--shadow-glass);
+  color:var(--foreground);
+}
+
+.nav-chrome{
+  background: color-mix(in oklab, var(--background) 75%, black 25%);
+  border:1px solid color-mix(in oklab, var(--foreground) 12%, transparent);
+  border-radius: 16px;
+  box-shadow: 0 1px 0 rgba(255,255,255,.03) inset, var(--shadow-glass);
+}
+
+/* ---------------------------------------
+   Inputs / buttons — FIX warping + add compact sizes
+---------------------------------------- */
+button, input, select { font: inherit; }
+
+.pill, .btn, .input-pill, .site-search {
+  line-height: 1;             /* FIX: prevents vertical warping */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;    /* FIX: centers text horizontally */
+}
+
+/* Baseline button — 44px tall (Apple HIG standard) */
+.btn{
+  height:44px;
+  padding:0 16px;
+  border-radius:22px;
+  font-weight:600;
+  gap:.5rem;
+  border:1px solid transparent;
+  white-space: nowrap;
+}
+.btn-outline{
+  background: color-mix(in oklab, var(--background) 90%, white 10%);
+  color: var(--foreground);
+  border:1px solid var(--border);
+  transition: background var(--duration-fast) var(--ease-out),
+              color var(--duration-fast) var(--ease-out),
+              border-color var(--duration-fast) var(--ease-out),
+              box-shadow var(--duration-fast) var(--ease-out),
+              transform var(--duration-fast) var(--ease-out);
+}
+.btn-outline:hover{
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 35%, transparent);
+  transform: translateY(-1px);
+}
+.btn-outline:active{
+  transform: translateY(0);
+  transition-duration: var(--duration-fast);
+}
+.btn-primary{
+  height:44px;
+  padding:0 1rem;
+  border-radius:9999px;
+  border:1px solid var(--border);
+  background:var(--accent);
+  color:white;
+  transition: background var(--duration-fast) var(--ease-out),
+              transform var(--duration-fast) var(--ease-out),
+              box-shadow var(--duration-fast) var(--ease-out);
+}
+.btn-primary:hover{
+  background: color-mix(in oklab, var(--accent) 90%, black 10%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px color-mix(in oklab, var(--accent) 40%, transparent);
+}
+.btn-primary:active{
+  transform: translateY(0);
+  transition-duration: var(--duration-fast);
+}
+
+/* Button size variants (Apple HIG) */
+.btn--sm{ height:32px; padding:0 12px; border-radius:16px; line-height: 1 !important; display: inline-flex; align-items: center; justify-content: center; }
+.btn--md{ height:36px; padding:0 14px; border-radius:18px; line-height: 1 !important; display: inline-flex; align-items: center; justify-content: center; }
+.btn--lg{ height:52px; padding:0 24px; border-radius:26px; font-size: 1.125rem; line-height: 1 !important; display: inline-flex; align-items: center; justify-content: center; }
+.input--sm{ height:32px; padding:0 .75rem; border-radius:16px; }
+.select--sm{
+  height:32px;
+  padding:0 .5rem;
+  border-radius:16px;
+  border:1px solid var(--border);
+  background: color-mix(in oklab, var(--background) 90%, white 10%);
+  color: var(--foreground);
+}
+
+/* Pills / search (44px to match Apple HIG button standard) */
+.pill, .input-pill { height:44px; padding:0 1rem; border-radius:9999px; border:1px solid var(--border); background: color-mix(in oklab, var(--background) 90%, white 10%); color: var(--foreground); }
+.site-search{
+  min-width:290px;
+  max-width:420px;
+  height:32px !important;
+  border-radius:16px;
+  border:1px solid var(--border);
+  padding:0 12px;
+  color:var(--foreground);
+  opacity: 0.85;               /* Match nav links opacity */
+  font-size: 0.875rem;         /* text-sm to match buttons */
+  line-height: 1;              /* Reset line-height to prevent height issues */
+  box-sizing: border-box;      /* Ensure padding doesn't add to height */
+  transition: border-color var(--duration-fast) var(--ease-out),
+              box-shadow var(--duration-fast) var(--ease-out),
+              opacity var(--duration-fast) var(--ease-out);
+}
+.site-search::placeholder{
+  color: color-mix(in oklab, var(--foreground) 42%, transparent);
+  transition: opacity var(--duration-fast) var(--ease-out),
+              transform var(--duration-fast) var(--ease-out);
+}
+.site-search:focus{
+  opacity: 1;                  /* Full opacity when focused */
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 35%, transparent);
+}
+.site-search:focus::placeholder{
+  opacity: 0;
+  transform: translateX(6px);
+}
+
+/* Segmented pill button (for calendar view switcher) */
+.pill-btn{
+  height:32px;
+  padding:0 14px;
+  border-radius:18px;
+  border:1px solid transparent;
+  background: transparent;
+  color: var(--foreground);
+  font-weight:500;
+  transition: all var(--duration-fast) var(--ease-out);
+  line-height:1;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.pill-btn:hover{
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  transform: scale(1.02);
+}
+.pill-btn:active{
+  transform: scale(0.98);
+}
+.pill-primary{
+  background: var(--accent);
+  color:#fff;
+  border-color:transparent;
+}
+.pill-primary:hover{
+  background: color-mix(in oklab, var(--accent) 90%, black 10%);
+  transform: scale(1.02);
+}
+.pill-primary:active{
+  transform: scale(0.98);
+}
+
+/* Dot button */
+.btn-dot{ width:22px; height:22px; border-radius:9999px; display:grid; place-items:center; border:1px solid var(--border); background: color-mix(in oklab, var(--background) 70%, white 30%); line-height:1; }
+
+/* Dropdown item */
+.dropdown-item{
+  width:100%;
+  text-align:left;
+  border-radius:12px;
+  padding:.5rem .75rem;
+  transition: background var(--duration-fast) var(--ease-out);
+}
+.dropdown-item:hover{
+  background: color-mix(in oklab, var(--foreground) 12%, transparent);
+}
+
+/* Panels */
+.z-above-all{ z-index:70; }
+.autocomplete-pop{ z-index:60; }
+
+.zip-panel{ max-height:360px; overflow:auto; padding:12px; border-radius:16px; border:1px solid var(--border); background: color-mix(in oklab, var(--background) 90%, white 10%); }
+
+/* FullCalendar — tighten buttons so they don’t look bloated */
+.fc .fc-toolbar-title{ font-weight:600; }
+.fc .fc-button{
+  padding:.25rem .6rem;          /* thinner */
+  border-radius:9999px;
+  border:1px solid var(--border);
+  background: color-mix(in oklab, var(--background) 90%, white 10%);
+  color:var(--foreground);
+  height:32px;                   /* thinner */
+  line-height:1;
+}
+.fc .fc-button.fc-button-active{
+  background: var(--accent);
+  color:#fff;
+  border-color:transparent;
+}
+.fc-theme-standard td,
+.fc-theme-standard th{
+  border-color: color-mix(in oklab, var(--foreground) 14%, transparent);
+}
+
+/* Mapbox controls (unchanged) */
+.mapboxgl-ctrl-zoom-in, .mapboxgl-ctrl-zoom-out{
+  background: color-mix(in oklab, var(--background) 78%, white 22%)!important;
+  color: var(--foreground)!important;
+  border: 1px solid var(--border)!important;
+  width:40px; height:40px; border-radius:12px;
+}
+.mapboxgl-ctrl-zoom-in:focus, .mapboxgl-ctrl-zoom-out:focus{
+  outline:none!important;
+  box-shadow:0 0 0 3px color-mix(in oklab, var(--accent) 35%, transparent)!important;
+}
+.map-pill{
+  border:1px solid var(--border);
+  background: color-mix(in oklab, var(--background) 90%, white 10%);
+  color: var(--foreground);
+  border-radius: 16px;
+  padding: .5rem .75rem;
+  box-shadow: var(--shadow-glass);
+}
+.mapboxgl-ctrl-attrib{ background: transparent !important; font-size: 10px !important; }
+
+/* Footer */
+.site-footer{
+  background: color-mix(in oklab, var(--background) 75%, black 25%);
+  border-top: 1px solid var(--border);
+  color: var(--foreground);
+}
+.site-footer a{
+  color: var(--accent);
+  text-decoration: none;
+  transition: opacity .15s ease-in-out;
+}
+.site-footer a:hover{
+  opacity: 0.8;
+}
+
+/* Button variants for schedule page */
+.btn-cupertino{
+  height:36px;
+  padding:0 16px;
+  border-radius:20px;
+  border:1px solid var(--border);
+  background: color-mix(in oklab, var(--background) 90%, white 10%);
+  color:var(--foreground);
+  font-weight:500;
+  transition: background .15s ease-in-out, border-color .15s ease-in-out;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.btn-cupertino:hover{
+  background: color-mix(in oklab, var(--background) 85%, white 15%);
+  border-color: var(--accent);
+}
+.btn-cupertino:disabled{
+  opacity:0.5;
+  cursor:not-allowed;
+}
+
+/* Range slider styling */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+}
+
+input[type="range"]::-webkit-slider-track {
+  height: 8px;
+  background: color-mix(in oklab, var(--foreground) 15%, transparent);
+  border-radius: 4px;
+}
+
+input[type="range"]::-moz-range-track {
+  height: 8px;
+  background: color-mix(in oklab, var(--foreground) 15%, transparent);
+  border-radius: 4px;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  margin-top: -6px;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  background: var(--accent);
+  border-radius: 50%;
+  cursor: pointer;
+  border: 2px solid white;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+}
+
+input[type="range"]:focus {
+  outline: none;
+}
+
+input[type="range"]:focus::-webkit-slider-thumb {
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+input[type="range"]:focus::-moz-range-thumb {
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+/* Utility aliases */
+.rounded-xl2 { border-radius: var(--radius-xl2); }
+.bg-background { background: var(--background); }
+.text-foreground { color: var(--foreground); }
+.bg-accent { background: var(--accent); }
+.text-accent { color: var(--accent); }
+
+/* ---------------------------------------
+   HVAC Brand Utilities
+---------------------------------------- */
+.bg-brand-primary { background: var(--brand-primary); }
+.bg-brand-secondary { background: var(--brand-secondary); }
+.bg-brand-accent { background: var(--brand-accent); }
+.text-brand-primary { color: var(--brand-primary); }
+.text-brand-secondary { color: var(--brand-secondary); }
+.text-brand-accent { color: var(--brand-accent); }
+.border-brand-primary { border-color: var(--brand-primary); }
+
+/* Status Badge Components */
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.375rem 0.75rem;
+  border-radius: 0.5rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  gap: 0.375rem;
+}
+
+.status-scheduled {
+  background: color-mix(in oklab, var(--status-scheduled) 20%, transparent);
+  color: color-mix(in oklab, var(--status-scheduled) 100%, white 20%);
+}
+
+.status-in-progress {
+  background: color-mix(in oklab, var(--status-in-progress) 20%, transparent);
+  color: color-mix(in oklab, var(--status-in-progress) 100%, white 20%);
+}
+
+.status-completed {
+  background: color-mix(in oklab, var(--status-completed) 20%, transparent);
+  color: color-mix(in oklab, var(--status-completed) 100%, white 20%);
+}
+
+.status-cancelled {
+  background: color-mix(in oklab, var(--status-cancelled) 20%, transparent);
+  color: color-mix(in oklab, var(--status-cancelled) 100%, white 20%);
+}
+
+.status-emergency {
+  background: color-mix(in oklab, var(--status-emergency) 20%, transparent);
+  color: color-mix(in oklab, var(--status-emergency) 100%, white 20%);
+  animation: pulse-emergency 2s ease-in-out infinite;
+}
+
+@keyframes pulse-emergency {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.8; }
+}
+
+/* Equipment Type Badges */
+.equipment-furnace {
+  background: color-mix(in oklab, var(--equipment-furnace) 20%, transparent);
+  color: color-mix(in oklab, var(--equipment-furnace) 100%, white 20%);
+}
+
+.equipment-ac {
+  background: color-mix(in oklab, var(--equipment-ac) 20%, transparent);
+  color: color-mix(in oklab, var(--equipment-ac) 100%, white 20%);
+}
+
+.equipment-heat-pump {
+  background: color-mix(in oklab, var(--equipment-heat-pump) 20%, transparent);
+  color: color-mix(in oklab, var(--equipment-heat-pump) 100%, white 20%);
+}
+
+.equipment-mini-split {
+  background: color-mix(in oklab, var(--equipment-mini-split) 20%, transparent);
+  color: color-mix(in oklab, var(--equipment-mini-split) 100%, white 20%);
+}
+
+.equipment-thermostat {
+  background: color-mix(in oklab, var(--equipment-thermostat) 20%, transparent);
+  color: color-mix(in oklab, var(--equipment-thermostat) 100%, white 20%);
+}
+
+/* Gradient Backgrounds */
+.gradient-primary { background: var(--gradient-primary); }
+.gradient-warm { background: var(--gradient-warm); }
+.gradient-cool { background: var(--gradient-cool); }
+.gradient-success { background: var(--gradient-success); }
+
+/* Info Cards with Icons */
+.info-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-xl2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: saturate(140%) blur(18px);
+  -webkit-backdrop-filter: saturate(140%) blur(18px);
+  transition: background var(--duration-normal) var(--ease-out),
+              box-shadow var(--duration-normal) var(--ease-out),
+              transform var(--duration-normal) var(--ease-out);
+}
+
+.info-card:hover {
+  background: color-mix(in oklab, var(--surface) 95%, white 5%);
+  box-shadow: var(--shadow-glass), 0 0 0 1px color-mix(in oklab, var(--accent) 25%, transparent);
+  transform: translateY(-1px);
+}
+
+.info-card-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-xl2);
+  flex-shrink: 0;
+}
+
+.info-card-icon.blue {
+  background: color-mix(in oklab, var(--status-scheduled) 20%, transparent);
+  color: var(--status-scheduled);
+}
+
+.info-card-icon.orange {
+  background: color-mix(in oklab, var(--equipment-furnace) 20%, transparent);
+  color: var(--equipment-furnace);
+}
+
+.info-card-icon.green {
+  background: color-mix(in oklab, var(--status-completed) 20%, transparent);
+  color: var(--status-completed);
+}
+
+.info-card-icon.purple {
+  background: color-mix(in oklab, var(--equipment-heat-pump) 20%, transparent);
+  color: var(--equipment-heat-pump);
+}
+
+/* Action Cards (clickable) */
+.action-card {
+  padding: 1.5rem;
+  border-radius: var(--radius-xl2);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  backdrop-filter: saturate(140%) blur(18px);
+  -webkit-backdrop-filter: saturate(140%) blur(18px);
+  cursor: pointer;
+  transition: background var(--duration-normal) var(--ease-out),
+              transform var(--duration-normal) var(--ease-out),
+              box-shadow var(--duration-normal) var(--ease-out);
+}
+
+.action-card:hover {
+  background: color-mix(in oklab, var(--surface) 93%, white 7%);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glass), 0 8px 24px rgba(0,0,0,0.25);
+}
+
+.action-card:active {
+  transform: translateY(-1px);
+  transition-duration: var(--duration-fast);
+}
+
+/* Empty States */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1.5rem;
+  color: var(--muted);
+}
+
+.empty-state-icon {
+  font-size: 3.75rem;
+  margin-bottom: 1rem;
+  opacity: 0.5;
+}
+
+.empty-state-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  color: var(--foreground);
+}
+
+.empty-state-description {
+  font-size: 0.875rem;
+  color: var(--muted);
+  margin-bottom: 1rem;
+}
+
+/* Loading Spinner */
+.spinner {
+  width: 2rem;
+  height: 2rem;
+  border: 2px solid color-mix(in oklab, var(--foreground) 30%, transparent);
+  border-top-color: var(--foreground);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.spinner-sm {
+  width: 1rem;
+  height: 1rem;
+  border-width: 2px;
+}
+
+.spinner-lg {
+  width: 3rem;
+  height: 3rem;
+  border-width: 3px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Apple-inspired animation keyframes */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes slideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-fadeIn {
+  animation: fadeIn var(--duration-normal) var(--ease-out);
+}
+
+.animate-slideUp {
+  animation: slideUp var(--duration-normal) var(--ease-out);
+}
+
+.animate-slideDown {
+  animation: slideDown var(--duration-normal) var(--ease-out);
+}
+
+.animate-slideInLeft {
+  animation: slideInLeft var(--duration-normal) var(--ease-out);
+}
+
+.animate-slideInRight {
+  animation: slideInRight var(--duration-normal) var(--ease-out);
+}
+
+/* Success/Error Message Boxes */
+.message-box {
+  border-radius: var(--radius-xl2);
+  padding: 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  border-width: 2px;
+  border-style: solid;
+}
+
+.message-box-success {
+  background: color-mix(in oklab, var(--status-completed) 10%, transparent);
+  border-color: color-mix(in oklab, var(--status-completed) 50%, transparent);
+  color: var(--status-completed);
+}
+
+.message-box-error {
+  background: color-mix(in oklab, var(--status-emergency) 10%, transparent);
+  border-color: color-mix(in oklab, var(--status-emergency) 50%, transparent);
+  color: var(--status-emergency);
+}
+
+.message-box-warning {
+  background: color-mix(in oklab, var(--status-in-progress) 10%, transparent);
+  border-color: color-mix(in oklab, var(--status-in-progress) 50%, transparent);
+  color: var(--status-in-progress);
+}
+
+.message-box-info {
+  background: color-mix(in oklab, var(--status-scheduled) 10%, transparent);
+  border-color: color-mix(in oklab, var(--status-scheduled) 50%, transparent);
+  color: var(--status-scheduled);
+}
+
+/* Hover Effects - Apple-inspired */
+.hover-lift {
+  transition: transform var(--duration-normal) var(--ease-out),
+              box-shadow var(--duration-normal) var(--ease-out);
+}
+
+.hover-lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-glass), 0 8px 24px rgba(0,0,0,0.25);
+}
+
+.hover-lift:active {
+  transform: translateY(-1px);
+  transition-duration: var(--duration-fast);
+}
+
+.hover-scale {
+  transition: transform var(--duration-normal) var(--ease-out);
+}
+
+.hover-scale:hover {
+  transform: scale(1.05);
+}
+
+.hover-scale:active {
+  transform: scale(1.02);
+  transition-duration: var(--duration-fast);
+}
+
+.hover-glow {
+  transition: box-shadow var(--duration-normal) var(--ease-out);
+}
+
+.hover-glow:hover {
+  box-shadow: 0 0 0 1px var(--accent), 0 0 24px color-mix(in oklab, var(--accent) 35%, transparent);
+}
+
+/* ---------------------------------------
+   Button Icon Utilities
+---------------------------------------- */
+/* Icon sizing for buttons */
+.btn-icon {
+  width: 1.25rem;  /* 20px */
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+/* ---------------------------------------
+   Accessibility Utilities
+---------------------------------------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+.sr-only-focusable:focus,
+.sr-only-focusable:active {
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip: auto;
+  white-space: normal;
+}
+
+/* Focus visible polyfill for older browsers */
+:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+/* High contrast mode support */
+@media (prefers-contrast: high), (prefers-contrast: more) {
+  * {
+    border-width: 2px !important;
+  }
+}
+
+/* Reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

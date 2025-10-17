@@ -1,0 +1,326 @@
+import { Meta } from '@storybook/addon-docs';
+import { spacing, spacingPresets } from '../../design-system/spacing';
+
+<Meta title="Design System/Spacing" />
+
+# Spacing System
+
+The 2 Seasons spacing system provides a consistent scale for margins, padding, and gaps throughout the interface.
+
+## Spacing Scale
+
+Our spacing scale is based on a 4px (0.25rem) base unit, creating a harmonious rhythm.
+
+<div style={{ background: '#0a0a0a', padding: '2rem', borderRadius: '1rem', marginBottom: '2rem' }}>
+  {Object.entries(spacing).map(([key, value]) => (
+    <div key={key} style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
+      <div style={{ minWidth: '60px', color: 'rgba(255,255,255,0.6)', fontSize: '0.875rem', fontFamily: 'monospace' }}>
+        {key}
+      </div>
+      <div style={{ minWidth: '80px', color: 'white', fontSize: '0.875rem', fontFamily: 'monospace' }}>
+        {value}
+      </div>
+      <div style={{
+        width: value,
+        height: '32px',
+        background: 'linear-gradient(to right, #3b82f6, #22c55e)',
+        borderRadius: '0.25rem'
+      }} />
+    </div>
+  ))}
+</div>
+
+## Spacing Presets
+
+Pre-configured spacing values for common layout patterns.
+
+### Stack Spacing (Vertical)
+
+Use for vertical spacing between stacked elements.
+
+<div style={{ background: '#0a0a0a', padding: '2rem', borderRadius: '1rem', marginBottom: '2rem' }}>
+  <table style={{ width: '100%', color: 'white', fontSize: '0.875rem' }}>
+    <thead>
+      <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+        <th style={{ padding: '0.5rem', textAlign: 'left' }}>Size</th>
+        <th style={{ padding: '0.5rem', textAlign: 'left' }}>Value</th>
+        <th style={{ padding: '0.5rem', textAlign: 'left' }}>Use Case</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>xs</td>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)' }}>{spacingPresets.stack.xs}</td>
+        <td style={{ padding: '0.5rem', color: 'rgba(255,255,255,0.6)' }}>Tightly related items</td>
+      </tr>
+      <tr>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>sm</td>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)' }}>{spacingPresets.stack.sm}</td>
+        <td style={{ padding: '0.5rem', color: 'rgba(255,255,255,0.6)' }}>List items, form fields</td>
+      </tr>
+      <tr>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>md</td>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)' }}>{spacingPresets.stack.md}</td>
+        <td style={{ padding: '0.5rem', color: 'rgba(255,255,255,0.6)' }}>Paragraphs, card content</td>
+      </tr>
+      <tr>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>lg</td>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)' }}>{spacingPresets.stack.lg}</td>
+        <td style={{ padding: '0.5rem', color: 'rgba(255,255,255,0.6)' }}>Section elements</td>
+      </tr>
+      <tr>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>xl</td>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)' }}>{spacingPresets.stack.xl}</td>
+        <td style={{ padding: '0.5rem', color: 'rgba(255,255,255,0.6)' }}>Large sections</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+### Inline Spacing (Horizontal)
+
+Use for horizontal spacing between inline elements.
+
+<div style={{ background: '#0a0a0a', padding: '2rem', borderRadius: '1rem', marginBottom: '2rem' }}>
+  <table style={{ width: '100%', color: 'white', fontSize: '0.875rem' }}>
+    <thead>
+      <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+        <th style={{ padding: '0.5rem', textAlign: 'left' }}>Size</th>
+        <th style={{ padding: '0.5rem', textAlign: 'left' }}>Value</th>
+        <th style={{ padding: '0.5rem', textAlign: 'left' }}>Use Case</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>xs</td>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)' }}>{spacingPresets.inline.xs}</td>
+        <td style={{ padding: '0.5rem', color: 'rgba(255,255,255,0.6)' }}>Icon + text</td>
+      </tr>
+      <tr>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>sm</td>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)' }}>{spacingPresets.inline.sm}</td>
+        <td style={{ padding: '0.5rem', color: 'rgba(255,255,255,0.6)' }}>Button groups</td>
+      </tr>
+      <tr>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>md</td>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)' }}>{spacingPresets.inline.md}</td>
+        <td style={{ padding: '0.5rem', color: 'rgba(255,255,255,0.6)' }}>Form controls</td>
+      </tr>
+      <tr>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>lg</td>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)' }}>{spacingPresets.inline.lg}</td>
+        <td style={{ padding: '0.5rem', color: 'rgba(255,255,255,0.6)' }}>Navigation items</td>
+      </tr>
+      <tr>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>xl</td>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)' }}>{spacingPresets.inline.xl}</td>
+        <td style={{ padding: '0.5rem', color: 'rgba(255,255,255,0.6)' }}>Layout columns</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+### Inset Spacing (Padding)
+
+Use for internal padding within components.
+
+<div style={{ background: '#0a0a0a', padding: '2rem', borderRadius: '1rem', marginBottom: '2rem' }}>
+  <table style={{ width: '100%', color: 'white', fontSize: '0.875rem' }}>
+    <thead>
+      <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+        <th style={{ padding: '0.5rem', textAlign: 'left' }}>Size</th>
+        <th style={{ padding: '0.5rem', textAlign: 'left' }}>Value</th>
+        <th style={{ padding: '0.5rem', textAlign: 'left' }}>Use Case</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>xs</td>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)' }}>{spacingPresets.inset.xs}</td>
+        <td style={{ padding: '0.5rem', color: 'rgba(255,255,255,0.6)' }}>Badges, tags</td>
+      </tr>
+      <tr>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>sm</td>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)' }}>{spacingPresets.inset.sm}</td>
+        <td style={{ padding: '0.5rem', color: 'rgba(255,255,255,0.6)' }}>Small buttons</td>
+      </tr>
+      <tr>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>md</td>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)' }}>{spacingPresets.inset.md}</td>
+        <td style={{ padding: '0.5rem', color: 'rgba(255,255,255,0.6)' }}>Buttons, inputs</td>
+      </tr>
+      <tr>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>lg</td>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)' }}>{spacingPresets.inset.lg}</td>
+        <td style={{ padding: '0.5rem', color: 'rgba(255,255,255,0.6)' }}>Cards, panels</td>
+      </tr>
+      <tr>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>xl</td>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)' }}>{spacingPresets.inset.xl}</td>
+        <td style={{ padding: '0.5rem', color: 'rgba(255,255,255,0.6)' }}>Large containers</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+### Section Spacing
+
+Use for spacing between major page sections.
+
+<div style={{ background: '#0a0a0a', padding: '2rem', borderRadius: '1rem', marginBottom: '2rem' }}>
+  <table style={{ width: '100%', color: 'white', fontSize: '0.875rem' }}>
+    <thead>
+      <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
+        <th style={{ padding: '0.5rem', textAlign: 'left' }}>Size</th>
+        <th style={{ padding: '0.5rem', textAlign: 'left' }}>Value</th>
+        <th style={{ padding: '0.5rem', textAlign: 'left' }}>Use Case</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>xs</td>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)' }}>{spacingPresets.section.xs}</td>
+        <td style={{ padding: '0.5rem', color: 'rgba(255,255,255,0.6)' }}>Compact sections</td>
+      </tr>
+      <tr>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>sm</td>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)' }}>{spacingPresets.section.sm}</td>
+        <td style={{ padding: '0.5rem', color: 'rgba(255,255,255,0.6)' }}>Small sections</td>
+      </tr>
+      <tr>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>md</td>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)' }}>{spacingPresets.section.md}</td>
+        <td style={{ padding: '0.5rem', color: 'rgba(255,255,255,0.6)' }}>Standard sections</td>
+      </tr>
+      <tr>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>lg</td>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)' }}>{spacingPresets.section.lg}</td>
+        <td style={{ padding: '0.5rem', color: 'rgba(255,255,255,0.6)' }}>Large sections</td>
+      </tr>
+      <tr>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace' }}>xl</td>
+        <td style={{ padding: '0.5rem', fontFamily: 'monospace', color: 'rgba(255,255,255,0.6)' }}>{spacingPresets.section.xl}</td>
+        <td style={{ padding: '0.5rem', color: 'rgba(255,255,255,0.6)' }}>Hero sections</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+## Visual Examples
+
+### Stack Spacing
+
+<div style={{ background: '#0a0a0a', padding: '2rem', borderRadius: '1rem', marginBottom: '2rem' }}>
+  <div style={{ display: 'flex', flexDirection: 'column', gap: spacingPresets.stack.md }}>
+    <div style={{ padding: spacingPresets.inset.md, background: 'rgba(59, 130, 246, 0.2)', borderRadius: '0.5rem', color: 'white' }}>
+      Item 1
+    </div>
+    <div style={{ padding: spacingPresets.inset.md, background: 'rgba(59, 130, 246, 0.2)', borderRadius: '0.5rem', color: 'white' }}>
+      Item 2
+    </div>
+    <div style={{ padding: spacingPresets.inset.md, background: 'rgba(59, 130, 246, 0.2)', borderRadius: '0.5rem', color: 'white' }}>
+      Item 3
+    </div>
+  </div>
+</div>
+
+### Inline Spacing
+
+<div style={{ background: '#0a0a0a', padding: '2rem', borderRadius: '1rem', marginBottom: '2rem' }}>
+  <div style={{ display: 'flex', gap: spacingPresets.inline.md, flexWrap: 'wrap' }}>
+    <div style={{ padding: spacingPresets.inset.sm, background: 'rgba(34, 197, 94, 0.2)', borderRadius: '0.5rem', color: 'white' }}>
+      Button 1
+    </div>
+    <div style={{ padding: spacingPresets.inset.sm, background: 'rgba(34, 197, 94, 0.2)', borderRadius: '0.5rem', color: 'white' }}>
+      Button 2
+    </div>
+    <div style={{ padding: spacingPresets.inset.sm, background: 'rgba(34, 197, 94, 0.2)', borderRadius: '0.5rem', color: 'white' }}>
+      Button 3
+    </div>
+  </div>
+</div>
+
+### Inset Spacing
+
+<div style={{ background: '#0a0a0a', padding: '2rem', borderRadius: '1rem', marginBottom: '2rem' }}>
+  <div style={{
+    padding: spacingPresets.inset.lg,
+    background: 'rgba(255, 255, 255, 0.05)',
+    borderRadius: '0.5rem',
+    border: '1px solid rgba(255,255,255,0.1)',
+    color: 'white'
+  }}>
+    <h3 style={{ marginBottom: spacingPresets.stack.sm, fontSize: '1.25rem', fontWeight: 600 }}>Card Title</h3>
+    <p style={{ color: 'rgba(255,255,255,0.7)', lineHeight: 1.5 }}>
+      This card uses lg inset spacing for comfortable padding around its content.
+    </p>
+  </div>
+</div>
+
+## Usage in Code
+
+```typescript
+import { spacing, spacingPresets, getSpacing } from '@/design-system/spacing';
+
+// Use spacing tokens directly
+const margin = spacing['4']; // '1rem'
+
+// Use spacing presets
+const cardPadding = spacingPresets.inset.lg; // '1.5rem'
+const stackGap = spacingPresets.stack.md; // '1rem'
+
+// Helper function
+const space = getSpacing('8'); // '2rem'
+```
+
+### Tailwind CSS
+
+```jsx
+// Stack spacing
+<div className="flex flex-col gap-4"> // 1rem gap
+
+// Inline spacing
+<div className="flex gap-2"> // 0.5rem gap
+
+// Inset spacing
+<div className="p-6"> // 1.5rem padding
+
+// Margin
+<div className="mb-8"> // 2rem margin-bottom
+```
+
+## Best Practices
+
+### Do's
+- Use the spacing scale consistently throughout the interface
+- Increase spacing to create visual hierarchy and breathing room
+- Use spacing presets for common patterns
+- Maintain consistent spacing within similar components
+
+### Don'ts
+- Don't use arbitrary spacing values outside the scale
+- Don't use too much variety (stick to 3-4 spacing values per component)
+- Don't create cramped layouts with insufficient spacing
+- Don't ignore mobile spacing needs (reduce spacing on small screens)
+
+## Responsive Spacing
+
+Adjust spacing for different screen sizes:
+
+```jsx
+// Responsive padding
+<div className="p-4 md:p-6 lg:p-8">
+
+// Responsive gap
+<div className="flex flex-col gap-4 md:gap-6 lg:gap-8">
+
+// Responsive margin
+<div className="mb-8 md:mb-12 lg:mb-16">
+```
+
+## Accessibility Considerations
+
+- Ensure sufficient spacing for touch targets (minimum 44x44px)
+- Provide adequate spacing around interactive elements
+- Use consistent spacing to help users predict layout patterns
+- Consider users with motor impairments who need larger target areas
