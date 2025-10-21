@@ -9,17 +9,17 @@
 
 -- Calculate customer acquisition cost (CAC) by channel
 CREATE OR REPLACE FUNCTION calculate_cac_by_channel(
-  p_company_id UUID,
-  p_start_date DATE,
-  p_end_date DATE
+    p_company_id UUID,
+    p_start_date DATE,
+    p_end_date DATE
 )
 RETURNS TABLE (
-  channel TEXT,
-  total_customers INTEGER,
-  total_cost DECIMAL(10,2),
-  cac DECIMAL(10,2),
-  converted_customers INTEGER,
-  conversion_rate DECIMAL(5,4)
+    channel TEXT,
+    total_customers INTEGER,
+    total_cost DECIMAL(10, 2),
+    cac DECIMAL(10, 2),
+    converted_customers INTEGER,
+    conversion_rate DECIMAL(5, 4)
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -48,17 +48,17 @@ $$ LANGUAGE plpgsql;
 
 -- Calculate customer retention rates by cohort
 CREATE OR REPLACE FUNCTION calculate_retention_rates(
-  p_company_id UUID,
-  p_cohort_period TEXT,
-  p_days INTEGER DEFAULT 30
+    p_company_id UUID,
+    p_cohort_period TEXT,
+    p_days INTEGER DEFAULT 30
 )
 RETURNS TABLE (
-  cohort_period TEXT,
-  cohort_size INTEGER,
-  retained_customers INTEGER,
-  retention_rate DECIMAL(5,4),
-  churned_customers INTEGER,
-  churn_rate DECIMAL(5,4)
+    cohort_period TEXT,
+    cohort_size INTEGER,
+    retained_customers INTEGER,
+    retention_rate DECIMAL(5, 4),
+    churned_customers INTEGER,
+    churn_rate DECIMAL(5, 4)
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -93,15 +93,15 @@ $$ LANGUAGE plpgsql;
 
 -- Calculate customer LTV and RFM segments
 CREATE OR REPLACE FUNCTION calculate_customer_ltv(
-  p_customer_id UUID,
-  p_company_id UUID
+    p_customer_id UUID,
+    p_company_id UUID
 )
 RETURNS TABLE (
-  customer_id UUID,
-  historical_revenue DECIMAL(10,2),
-  predicted_ltv DECIMAL(10,2),
-  rfm_score INTEGER,
-  rfm_segment TEXT
+    customer_id UUID,
+    historical_revenue DECIMAL(10, 2),
+    predicted_ltv DECIMAL(10, 2),
+    rfm_score INTEGER,
+    rfm_segment TEXT
 ) AS $$
 DECLARE
   v_total_revenue DECIMAL(10,2);
@@ -207,16 +207,16 @@ $$ LANGUAGE plpgsql;
 
 -- Identify at-risk customers
 CREATE OR REPLACE FUNCTION identify_at_risk_customers(
-  p_company_id UUID,
-  p_risk_threshold DECIMAL(5,4) DEFAULT 0.70
+    p_company_id UUID,
+    p_risk_threshold DECIMAL(5, 4) DEFAULT 0.70
 )
 RETURNS TABLE (
-  customer_id UUID,
-  customer_name TEXT,
-  risk_score INTEGER,
-  churn_probability DECIMAL(5,4),
-  days_since_last_booking INTEGER,
-  recommended_action TEXT
+    customer_id UUID,
+    customer_name TEXT,
+    risk_score INTEGER,
+    churn_probability DECIMAL(5, 4),
+    days_since_last_booking INTEGER,
+    recommended_action TEXT
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -244,15 +244,15 @@ $$ LANGUAGE plpgsql;
 
 -- Generate revenue forecast using simple linear regression
 CREATE OR REPLACE FUNCTION generate_revenue_forecast(
-  p_company_id UUID,
-  p_forecast_days INTEGER DEFAULT 30,
-  p_service_category TEXT DEFAULT NULL
+    p_company_id UUID,
+    p_forecast_days INTEGER DEFAULT 30,
+    p_service_category TEXT DEFAULT NULL
 )
 RETURNS TABLE (
-  forecast_date DATE,
-  forecasted_revenue DECIMAL(10,2),
-  confidence_low DECIMAL(10,2),
-  confidence_high DECIMAL(10,2)
+    forecast_date DATE,
+    forecasted_revenue DECIMAL(10, 2),
+    confidence_low DECIMAL(10, 2),
+    confidence_high DECIMAL(10, 2)
 ) AS $$
 DECLARE
   v_avg_daily_revenue DECIMAL(10,2);
@@ -317,18 +317,18 @@ $$ LANGUAGE plpgsql;
 
 -- Calculate revenue metrics summary
 CREATE OR REPLACE FUNCTION get_revenue_metrics_summary(
-  p_company_id UUID,
-  p_start_date DATE,
-  p_end_date DATE
+    p_company_id UUID,
+    p_start_date DATE,
+    p_end_date DATE
 )
 RETURNS TABLE (
-  total_revenue DECIMAL(10,2),
-  avg_order_value DECIMAL(10,2),
-  order_count INTEGER,
-  refund_rate DECIMAL(5,4),
-  revenue_growth_pct DECIMAL(5,2),
-  top_service_category TEXT,
-  top_market TEXT
+    total_revenue DECIMAL(10, 2),
+    avg_order_value DECIMAL(10, 2),
+    order_count INTEGER,
+    refund_rate DECIMAL(5, 4),
+    revenue_growth_pct DECIMAL(5, 2),
+    top_service_category TEXT,
+    top_market TEXT
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -395,9 +395,9 @@ $$ LANGUAGE plpgsql;
 
 -- Calculate technician rankings
 CREATE OR REPLACE FUNCTION calculate_technician_rankings(
-  p_company_id UUID,
-  p_period_start DATE,
-  p_period_end DATE
+    p_company_id UUID,
+    p_period_start DATE,
+    p_period_end DATE
 )
 RETURNS VOID AS $$
 BEGIN
@@ -478,17 +478,17 @@ $$ LANGUAGE plpgsql;
 
 -- Get technician performance summary
 CREATE OR REPLACE FUNCTION get_technician_performance_summary(
-  p_technician_id UUID,
-  p_period_start DATE,
-  p_period_end DATE
+    p_technician_id UUID,
+    p_period_start DATE,
+    p_period_end DATE
 )
 RETURNS TABLE (
-  jobs_completed INTEGER,
-  utilization_rate DECIMAL(5,4),
-  first_time_fix_rate DECIMAL(5,4),
-  avg_rating DECIMAL(3,2),
-  revenue_generated DECIMAL(10,2),
-  efficiency_score DECIMAL(5,2)
+    jobs_completed INTEGER,
+    utilization_rate DECIMAL(5, 4),
+    first_time_fix_rate DECIMAL(5, 4),
+    avg_rating DECIMAL(3, 2),
+    revenue_generated DECIMAL(10, 2),
+    efficiency_score DECIMAL(5, 2)
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -523,20 +523,20 @@ $$ LANGUAGE plpgsql;
 
 -- Calculate SLA metrics
 CREATE OR REPLACE FUNCTION calculate_sla_metrics(
-  p_company_id UUID,
-  p_start_date TIMESTAMPTZ,
-  p_end_date TIMESTAMPTZ,
-  p_channel TEXT DEFAULT NULL
+    p_company_id UUID,
+    p_start_date TIMESTAMPTZ,
+    p_end_date TIMESTAMPTZ,
+    p_channel TEXT DEFAULT NULL
 )
 RETURNS TABLE (
-  channel TEXT,
-  total_requests INTEGER,
-  sla_met_count INTEGER,
-  sla_met_rate DECIMAL(5,4),
-  avg_response_time_seconds INTEGER,
-  p50_response_time_seconds INTEGER,
-  p90_response_time_seconds INTEGER,
-  p95_response_time_seconds INTEGER
+    channel TEXT,
+    total_requests INTEGER,
+    sla_met_count INTEGER,
+    sla_met_rate DECIMAL(5, 4),
+    avg_response_time_seconds INTEGER,
+    p50_response_time_seconds INTEGER,
+    p90_response_time_seconds INTEGER,
+    p95_response_time_seconds INTEGER
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -564,16 +564,16 @@ $$ LANGUAGE plpgsql;
 
 -- Get operations dashboard summary
 CREATE OR REPLACE FUNCTION get_operations_summary(
-  p_company_id UUID,
-  p_start_date DATE,
-  p_end_date DATE
+    p_company_id UUID,
+    p_start_date DATE,
+    p_end_date DATE
 )
 RETURNS TABLE (
-  completion_rate DECIMAL(5,4),
-  on_time_rate DECIMAL(5,4),
-  cancellation_rate DECIMAL(5,4),
-  avg_sla_met_rate DECIMAL(5,4),
-  avg_response_time_seconds INTEGER
+    completion_rate DECIMAL(5, 4),
+    on_time_rate DECIMAL(5, 4),
+    cancellation_rate DECIMAL(5, 4),
+    avg_sla_met_rate DECIMAL(5, 4),
+    avg_response_time_seconds INTEGER
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -602,8 +602,8 @@ $$ LANGUAGE plpgsql;
 
 -- Trigger workflow for customer
 CREATE OR REPLACE FUNCTION trigger_workflow_for_customer(
-  p_workflow_id UUID,
-  p_customer_id UUID
+    p_workflow_id UUID,
+    p_customer_id UUID
 )
 RETURNS UUID AS $$
 DECLARE
@@ -655,7 +655,7 @@ $$ LANGUAGE plpgsql;
 
 -- Process next workflow step
 CREATE OR REPLACE FUNCTION process_workflow_step(
-  p_execution_id UUID
+    p_execution_id UUID
 )
 RETURNS BOOLEAN AS $$
 DECLARE
@@ -726,10 +726,10 @@ $$ LANGUAGE plpgsql;
 
 -- Create or get conversation thread
 CREATE OR REPLACE FUNCTION get_or_create_thread(
-  p_company_id UUID,
-  p_customer_id UUID,
-  p_thread_type TEXT,
-  p_subject TEXT DEFAULT NULL
+    p_company_id UUID,
+    p_customer_id UUID,
+    p_thread_type TEXT,
+    p_subject TEXT DEFAULT NULL
 )
 RETURNS UUID AS $$
 DECLARE
@@ -788,9 +788,9 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER update_thread_metrics_trigger
-  AFTER INSERT ON communication_messages
-  FOR EACH ROW
-  EXECUTE FUNCTION update_thread_metrics();
+AFTER INSERT ON communication_messages
+FOR EACH ROW
+EXECUTE FUNCTION update_thread_metrics();
 
 -- =====================================================
 -- MARKETING FUNCTIONS
@@ -798,7 +798,7 @@ CREATE TRIGGER update_thread_metrics_trigger
 
 -- Calculate campaign metrics
 CREATE OR REPLACE FUNCTION calculate_campaign_metrics(
-  p_campaign_id UUID
+    p_campaign_id UUID
 )
 RETURNS VOID AS $$
 BEGIN
@@ -815,8 +815,8 @@ $$ LANGUAGE plpgsql;
 
 -- Evaluate customer segment
 CREATE OR REPLACE FUNCTION evaluate_customer_segment(
-  p_segment_id UUID,
-  p_customer_id UUID
+    p_segment_id UUID,
+    p_customer_id UUID
 )
 RETURNS BOOLEAN AS $$
 DECLARE

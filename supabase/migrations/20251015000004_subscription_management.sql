@@ -7,135 +7,172 @@
 -- SUBSCRIPTION PLANS TABLE
 -- =====================================================
 CREATE TABLE IF NOT EXISTS subscription_plans (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  name TEXT NOT NULL,
-  description TEXT,
-  price DECIMAL(10, 2) NOT NULL CHECK (price >= 0),
-  billing_interval TEXT NOT NULL CHECK (billing_interval IN ('monthly', 'quarterly', 'annual')),
-  features JSONB DEFAULT '[]',
-  is_active BOOLEAN DEFAULT true,
-  max_subscribers INTEGER,
-  stripe_price_id TEXT, -- Stripe Price ID for billing
-  stripe_product_id TEXT, -- Stripe Product ID
-  sort_order INTEGER DEFAULT 0,
-  metadata JSONB DEFAULT '{}',
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW()
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    name TEXT NOT NULL,
+    description TEXT,
+    price DECIMAL(10, 2) NOT NULL CHECK (price >= 0),
+    billing_interval TEXT NOT NULL CHECK (
+        billing_interval IN ('monthly', 'quarterly', 'annual')
+    ),
+    features JSONB DEFAULT '[]',
+    is_active BOOLEAN DEFAULT true,
+    max_subscribers INTEGER,
+    stripe_price_id TEXT, -- Stripe Price ID for billing
+    stripe_product_id TEXT, -- Stripe Product ID
+    sort_order INTEGER DEFAULT 0,
+    metadata JSONB DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT now(),
+    updated_at TIMESTAMPTZ DEFAULT now()
 );
 
-CREATE INDEX idx_subscription_plans_active ON subscription_plans(is_active);
-CREATE INDEX idx_subscription_plans_sort ON subscription_plans(sort_order);
+CREATE INDEX idx_subscription_plans_active ON subscription_plans (is_active);
+CREATE INDEX idx_subscription_plans_sort ON subscription_plans (sort_order);
 
 -- =====================================================
 -- CUSTOMER SUBSCRIPTIONS TABLE
 -- =====================================================
 CREATE TABLE IF NOT EXISTS customer_subscriptions (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  customer_id UUID NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
-  plan_id UUID NOT NULL REFERENCES subscription_plans(id),
-  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN (
-    'pending', 'active', 'past_due', 'canceled', 'paused', 'expired'
-  )),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    customer_id UUID NOT NULL REFERENCES customers (id) ON DELETE CASCADE,
+    plan_id UUID NOT NULL REFERENCES subscription_plans (id),
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN (
+        'pending', 'active', 'past_due', 'canceled', 'paused', 'expired'
+    )),
 
-  -- Billing info
-  current_period_start TIMESTAMPTZ,
-  current_period_end TIMESTAMPTZ,
-  next_billing_date TIMESTAMPTZ,
-  billing_cycle_anchor TIMESTAMPTZ,
+    -- Billing info
+    current_period_start TIMESTAMPTZ,
+    current_period_end TIMESTAMPTZ,
+    next_billing_date TIMESTAMPTZ,
+    billing_cycle_anchor TIMESTAMPTZ,
 
-  -- Payment info
-  payment_method TEXT CHECK (payment_method IN ('card', 'ach', 'invoice')),
-  stripe_subscription_id TEXT UNIQUE,
-  stripe_customer_id TEXT,
+    -- Payment info
+    payment_method TEXT CHECK (payment_method IN ('card', 'ach', 'invoice')),
+    stripe_subscription_id TEXT UNIQUE,
+    stripe_customer_id TEXT,
 
-  -- Pricing
-  price DECIMAL(10, 2) NOT NULL,
-  discount_percent DECIMAL(5, 2) DEFAULT 0 CHECK (discount_percent >= 0 AND discount_percent <= 100),
-  discount_amount DECIMAL(10, 2) DEFAULT 0 CHECK (discount_amount >= 0),
+    -- Pricing
+    price DECIMAL(10, 2) NOT NULL,
+    discount_percent DECIMAL(5, 2) DEFAULT 0 CHECK (
+        discount_percent >= 0 AND discount_percent <= 100
+    ),
+    discount_amount DECIMAL(10, 2) DEFAULT 0 CHECK (discount_amount >= 0),
 
-  -- Lifecycle
-  enrolled_at TIMESTAMPTZ DEFAULT NOW(),
-  activated_at TIMESTAMPTZ,
-  canceled_at TIMESTAMPTZ,
-  cancellation_reason TEXT,
-  paused_at TIMESTAMPTZ,
-  pause_reason TEXT,
+    -- Lifecycle
+    enrolled_at TIMESTAMPTZ DEFAULT now(),
+    activated_at TIMESTAMPTZ,
+    canceled_at TIMESTAMPTZ,
+    cancellation_reason TEXT,
+    paused_at TIMESTAMPTZ,
+    pause_reason TEXT,
 
-  -- Auto-renewal
-  auto_renew BOOLEAN DEFAULT true,
-  cancel_at_period_end BOOLEAN DEFAULT false,
+    -- Auto-renewal
+    auto_renew BOOLEAN DEFAULT true,
+    cancel_at_period_end BOOLEAN DEFAULT false,
 
-  -- Benefits tracking
-  benefits_used JSONB DEFAULT '{}',
+    -- Benefits tracking
+    benefits_used JSONB DEFAULT '{}',
 
-  metadata JSONB DEFAULT '{}',
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW(),
+    metadata JSONB DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT now(),
+    updated_at TIMESTAMPTZ DEFAULT now(),
 
-  -- Constraints
-  CONSTRAINT valid_period CHECK (current_period_end IS NULL OR current_period_start < current_period_end)
+    -- Constraints
+    CONSTRAINT valid_period CHECK (
+        current_period_end IS null OR current_period_start < current_period_end
+    )
 );
 
-CREATE INDEX idx_customer_subscriptions_customer ON customer_subscriptions(customer_id);
-CREATE INDEX idx_customer_subscriptions_plan ON customer_subscriptions(plan_id);
-CREATE INDEX idx_customer_subscriptions_status ON customer_subscriptions(status);
-CREATE INDEX idx_customer_subscriptions_next_billing ON customer_subscriptions(next_billing_date);
-CREATE INDEX idx_customer_subscriptions_stripe ON customer_subscriptions(stripe_subscription_id);
+CREATE INDEX idx_customer_subscriptions_customer ON customer_subscriptions (
+    customer_id
+);
+CREATE INDEX idx_customer_subscriptions_plan ON customer_subscriptions (
+    plan_id
+);
+CREATE INDEX idx_customer_subscriptions_status ON customer_subscriptions (
+    status
+);
+CREATE INDEX idx_customer_subscriptions_next_billing ON customer_subscriptions (
+    next_billing_date
+);
+CREATE INDEX idx_customer_subscriptions_stripe ON customer_subscriptions (
+    stripe_subscription_id
+);
 
 -- =====================================================
 -- SUBSCRIPTION INVOICES TABLE
 -- =====================================================
 CREATE TABLE IF NOT EXISTS subscription_invoices (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  subscription_id UUID NOT NULL REFERENCES customer_subscriptions(id) ON DELETE CASCADE,
-  customer_id UUID NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    subscription_id UUID NOT NULL REFERENCES customer_subscriptions (
+        id
+    ) ON DELETE CASCADE,
+    customer_id UUID NOT NULL REFERENCES customers (id) ON DELETE CASCADE,
 
-  invoice_number TEXT UNIQUE,
-  amount DECIMAL(10, 2) NOT NULL,
-  tax_amount DECIMAL(10, 2) DEFAULT 0,
-  total_amount DECIMAL(10, 2) NOT NULL,
+    invoice_number TEXT UNIQUE,
+    amount DECIMAL(10, 2) NOT NULL,
+    tax_amount DECIMAL(10, 2) DEFAULT 0,
+    total_amount DECIMAL(10, 2) NOT NULL,
 
-  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN (
-    'pending', 'paid', 'failed', 'voided', 'refunded'
-  )),
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN (
+        'pending', 'paid', 'failed', 'voided', 'refunded'
+    )),
 
-  billing_period_start TIMESTAMPTZ NOT NULL,
-  billing_period_end TIMESTAMPTZ NOT NULL,
+    billing_period_start TIMESTAMPTZ NOT NULL,
+    billing_period_end TIMESTAMPTZ NOT NULL,
 
-  due_date TIMESTAMPTZ,
-  paid_at TIMESTAMPTZ,
+    due_date TIMESTAMPTZ,
+    paid_at TIMESTAMPTZ,
 
-  stripe_invoice_id TEXT,
-  payment_intent_id TEXT,
+    stripe_invoice_id TEXT,
+    payment_intent_id TEXT,
 
-  metadata JSONB DEFAULT '{}',
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW()
+    metadata JSONB DEFAULT '{}',
+    created_at TIMESTAMPTZ DEFAULT now(),
+    updated_at TIMESTAMPTZ DEFAULT now()
 );
 
-CREATE INDEX idx_subscription_invoices_subscription ON subscription_invoices(subscription_id);
-CREATE INDEX idx_subscription_invoices_customer ON subscription_invoices(customer_id);
-CREATE INDEX idx_subscription_invoices_status ON subscription_invoices(status);
-CREATE INDEX idx_subscription_invoices_due ON subscription_invoices(due_date);
+CREATE INDEX idx_subscription_invoices_subscription ON subscription_invoices (
+    subscription_id
+);
+CREATE INDEX idx_subscription_invoices_customer ON subscription_invoices (
+    customer_id
+);
+CREATE INDEX idx_subscription_invoices_status ON subscription_invoices (status);
+CREATE INDEX idx_subscription_invoices_due ON subscription_invoices (due_date);
 
 -- =====================================================
 -- SUBSCRIPTION EVENTS TABLE (Audit Trail)
 -- =====================================================
 CREATE TABLE IF NOT EXISTS subscription_events (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  subscription_id UUID NOT NULL REFERENCES customer_subscriptions(id) ON DELETE CASCADE,
-  event_type TEXT NOT NULL CHECK (event_type IN (
-    'enrolled', 'activated', 'renewed', 'payment_succeeded', 'payment_failed',
-    'paused', 'resumed', 'canceled', 'expired', 'plan_changed', 'price_changed'
-  )),
-  event_data JSONB DEFAULT '{}',
-  triggered_by UUID REFERENCES employees(id),
-  created_at TIMESTAMPTZ DEFAULT NOW()
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    subscription_id UUID NOT NULL REFERENCES customer_subscriptions (
+        id
+    ) ON DELETE CASCADE,
+    event_type TEXT NOT NULL CHECK (event_type IN (
+        'enrolled',
+        'activated',
+        'renewed',
+        'payment_succeeded',
+        'payment_failed',
+        'paused',
+        'resumed',
+        'canceled',
+        'expired',
+        'plan_changed',
+        'price_changed'
+    )),
+    event_data JSONB DEFAULT '{}',
+    triggered_by UUID REFERENCES employees (id),
+    created_at TIMESTAMPTZ DEFAULT now()
 );
 
-CREATE INDEX idx_subscription_events_subscription ON subscription_events(subscription_id);
-CREATE INDEX idx_subscription_events_type ON subscription_events(event_type);
-CREATE INDEX idx_subscription_events_created ON subscription_events(created_at);
+CREATE INDEX idx_subscription_events_subscription ON subscription_events (
+    subscription_id
+);
+CREATE INDEX idx_subscription_events_type ON subscription_events (event_type);
+CREATE INDEX idx_subscription_events_created ON subscription_events (
+    created_at
+);
 
 -- =====================================================
 -- AUTO-UPDATE TRIGGERS
@@ -149,9 +186,9 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trigger_update_subscription_plans_updated_at
-  BEFORE UPDATE ON subscription_plans
-  FOR EACH ROW
-  EXECUTE FUNCTION update_subscription_plans_updated_at();
+BEFORE UPDATE ON subscription_plans
+FOR EACH ROW
+EXECUTE FUNCTION update_subscription_plans_updated_at();
 
 CREATE OR REPLACE FUNCTION update_customer_subscriptions_updated_at()
 RETURNS TRIGGER AS $$
@@ -162,9 +199,9 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trigger_update_customer_subscriptions_updated_at
-  BEFORE UPDATE ON customer_subscriptions
-  FOR EACH ROW
-  EXECUTE FUNCTION update_customer_subscriptions_updated_at();
+BEFORE UPDATE ON customer_subscriptions
+FOR EACH ROW
+EXECUTE FUNCTION update_customer_subscriptions_updated_at();
 
 CREATE OR REPLACE FUNCTION update_subscription_invoices_updated_at()
 RETURNS TRIGGER AS $$
@@ -175,9 +212,9 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trigger_update_subscription_invoices_updated_at
-  BEFORE UPDATE ON subscription_invoices
-  FOR EACH ROW
-  EXECUTE FUNCTION update_subscription_invoices_updated_at();
+BEFORE UPDATE ON subscription_invoices
+FOR EACH ROW
+EXECUTE FUNCTION update_subscription_invoices_updated_at();
 
 -- =====================================================
 -- LOG SUBSCRIPTION EVENTS TRIGGER
@@ -199,9 +236,9 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trigger_log_subscription_event
-  AFTER INSERT OR UPDATE ON customer_subscriptions
-  FOR EACH ROW
-  EXECUTE FUNCTION log_subscription_event();
+AFTER INSERT OR UPDATE ON customer_subscriptions
+FOR EACH ROW
+EXECUTE FUNCTION log_subscription_event();
 
 -- =====================================================
 -- DATABASE FUNCTIONS
@@ -209,11 +246,11 @@ CREATE TRIGGER trigger_log_subscription_event
 
 -- Function: Enroll customer in subscription plan
 CREATE OR REPLACE FUNCTION enroll_in_subscription(
-  p_customer_id UUID,
-  p_plan_id UUID,
-  p_payment_method TEXT,
-  p_discount_percent DECIMAL DEFAULT 0,
-  p_discount_amount DECIMAL DEFAULT 0
+    p_customer_id UUID,
+    p_plan_id UUID,
+    p_payment_method TEXT,
+    p_discount_percent DECIMAL DEFAULT 0,
+    p_discount_amount DECIMAL DEFAULT 0
 ) RETURNS UUID AS $$
 DECLARE
   v_subscription_id UUID;
@@ -284,9 +321,9 @@ $$ LANGUAGE plpgsql;
 
 -- Function: Activate subscription
 CREATE OR REPLACE FUNCTION activate_subscription(
-  p_subscription_id UUID,
-  p_stripe_subscription_id TEXT DEFAULT NULL,
-  p_stripe_customer_id TEXT DEFAULT NULL
+    p_subscription_id UUID,
+    p_stripe_subscription_id TEXT DEFAULT null,
+    p_stripe_customer_id TEXT DEFAULT null
 ) RETURNS BOOLEAN AS $$
 BEGIN
   UPDATE customer_subscriptions
@@ -308,9 +345,9 @@ $$ LANGUAGE plpgsql;
 
 -- Function: Cancel subscription
 CREATE OR REPLACE FUNCTION cancel_subscription(
-  p_subscription_id UUID,
-  p_cancellation_reason TEXT DEFAULT NULL,
-  p_cancel_immediately BOOLEAN DEFAULT false
+    p_subscription_id UUID,
+    p_cancellation_reason TEXT DEFAULT null,
+    p_cancel_immediately BOOLEAN DEFAULT false
 ) RETURNS BOOLEAN AS $$
 BEGIN
   IF p_cancel_immediately THEN
@@ -342,8 +379,8 @@ $$ LANGUAGE plpgsql;
 
 -- Function: Pause subscription
 CREATE OR REPLACE FUNCTION pause_subscription(
-  p_subscription_id UUID,
-  p_pause_reason TEXT DEFAULT NULL
+    p_subscription_id UUID,
+    p_pause_reason TEXT DEFAULT null
 ) RETURNS BOOLEAN AS $$
 BEGIN
   UPDATE customer_subscriptions
@@ -364,7 +401,7 @@ $$ LANGUAGE plpgsql;
 
 -- Function: Resume subscription
 CREATE OR REPLACE FUNCTION resume_subscription(
-  p_subscription_id UUID
+    p_subscription_id UUID
 ) RETURNS BOOLEAN AS $$
 BEGIN
   UPDATE customer_subscriptions
@@ -385,10 +422,10 @@ $$ LANGUAGE plpgsql;
 
 -- Function: Record subscription payment
 CREATE OR REPLACE FUNCTION record_subscription_payment(
-  p_subscription_id UUID,
-  p_amount DECIMAL,
-  p_stripe_invoice_id TEXT DEFAULT NULL,
-  p_payment_intent_id TEXT DEFAULT NULL
+    p_subscription_id UUID,
+    p_amount DECIMAL,
+    p_stripe_invoice_id TEXT DEFAULT null,
+    p_payment_intent_id TEXT DEFAULT null
 ) RETURNS UUID AS $$
 DECLARE
   v_invoice_id UUID;
@@ -473,47 +510,49 @@ ALTER TABLE subscription_events ENABLE ROW LEVEL SECURITY;
 
 -- Subscription Plans: Public read for active plans, employees manage
 CREATE POLICY "Anyone can view active plans"
-  ON subscription_plans FOR SELECT
-  USING (is_active = true);
+ON subscription_plans FOR SELECT
+USING (is_active = true);
 
 CREATE POLICY "Service role can manage plans"
-  ON subscription_plans FOR ALL
-  USING (auth.jwt() ->> 'role' = 'service_role')
-  WITH CHECK (auth.jwt() ->> 'role' = 'service_role');
+ON subscription_plans FOR ALL
+USING (auth.jwt() ->> 'role' = 'service_role')
+WITH CHECK (auth.jwt() ->> 'role' = 'service_role');
 
 -- Customer Subscriptions: Customers view their own, employees view all
 CREATE POLICY "Customers can view their own subscriptions"
-  ON customer_subscriptions FOR SELECT
-  USING (
+ON customer_subscriptions FOR SELECT
+USING (
     customer_id IN (
-      SELECT id FROM customers WHERE id = auth.uid()
+        SELECT id FROM customers
+        WHERE id = auth.uid()
     )
-  );
+);
 
 CREATE POLICY "Service role can manage all subscriptions"
-  ON customer_subscriptions FOR ALL
-  USING (auth.jwt() ->> 'role' = 'service_role')
-  WITH CHECK (auth.jwt() ->> 'role' = 'service_role');
+ON customer_subscriptions FOR ALL
+USING (auth.jwt() ->> 'role' = 'service_role')
+WITH CHECK (auth.jwt() ->> 'role' = 'service_role');
 
 -- Subscription Invoices: Customers view their own, employees view all
 CREATE POLICY "Customers can view their own invoices"
-  ON subscription_invoices FOR SELECT
-  USING (
+ON subscription_invoices FOR SELECT
+USING (
     customer_id IN (
-      SELECT id FROM customers WHERE id = auth.uid()
+        SELECT id FROM customers
+        WHERE id = auth.uid()
     )
-  );
+);
 
 CREATE POLICY "Service role can manage all invoices"
-  ON subscription_invoices FOR ALL
-  USING (auth.jwt() ->> 'role' = 'service_role')
-  WITH CHECK (auth.jwt() ->> 'role' = 'service_role');
+ON subscription_invoices FOR ALL
+USING (auth.jwt() ->> 'role' = 'service_role')
+WITH CHECK (auth.jwt() ->> 'role' = 'service_role');
 
 -- Subscription Events: Service role only
 CREATE POLICY "Service role can manage events"
-  ON subscription_events FOR ALL
-  USING (auth.jwt() ->> 'role' = 'service_role')
-  WITH CHECK (auth.jwt() ->> 'role' = 'service_role');
+ON subscription_events FOR ALL
+USING (auth.jwt() ->> 'role' = 'service_role')
+WITH CHECK (auth.jwt() ->> 'role' = 'service_role');
 
 -- =====================================================
 -- VIEWS
@@ -522,48 +561,51 @@ CREATE POLICY "Service role can manage events"
 -- View: Subscription details with plan info
 CREATE OR REPLACE VIEW customer_subscriptions_detail AS
 SELECT
-  cs.*,
-  sp.name AS plan_name,
-  sp.description AS plan_description,
-  sp.billing_interval,
-  sp.features AS plan_features,
-  c.first_name || ' ' || c.last_name AS customer_name,
-  c.email AS customer_email,
-  c.phone AS customer_phone,
-  (cs.price - cs.discount_amount) * (1 - cs.discount_percent / 100) AS effective_price
-FROM customer_subscriptions cs
-JOIN subscription_plans sp ON cs.plan_id = sp.id
-JOIN customers c ON cs.customer_id = c.id;
+    cs.*,
+    sp.name AS plan_name,
+    sp.description AS plan_description,
+    sp.billing_interval,
+    sp.features AS plan_features,
+    c.email AS customer_email,
+    c.phone AS customer_phone,
+    c.first_name || ' ' || c.last_name AS customer_name,
+    (cs.price - cs.discount_amount)
+    * (1 - cs.discount_percent / 100) AS effective_price
+FROM customer_subscriptions AS cs
+INNER JOIN subscription_plans AS sp ON cs.plan_id = sp.id
+INNER JOIN customers AS c ON cs.customer_id = c.id;
 
 -- =====================================================
 -- SEED DATA: Default Plans
 -- =====================================================
-INSERT INTO subscription_plans (name, description, price, billing_interval, features, sort_order)
+INSERT INTO subscription_plans (
+    name, description, price, billing_interval, features, sort_order
+)
 VALUES
-  (
+(
     'Basic Maintenance Plan',
     'Essential maintenance for your HVAC system',
     79.99,
     'annual',
-    '["Annual tune-up", "Priority scheduling", "10% off repairs", "System inspection"]'::jsonb,
+    '["Annual tune-up", "Priority scheduling", "10% off repairs", "System inspection"]'::JSONB,
     1
-  ),
-  (
+),
+(
     'Premium Maintenance Plan',
     'Comprehensive coverage with enhanced benefits',
     149.99,
     'annual',
-    '["2 annual tune-ups", "Priority scheduling", "15% off repairs", "System inspection", "Free filter replacements", "24/7 emergency line"]'::jsonb,
+    '["2 annual tune-ups", "Priority scheduling", "15% off repairs", "System inspection", "Free filter replacements", "24/7 emergency line"]'::JSONB,
     2
-  ),
-  (
+),
+(
     'Monthly Protection Plan',
     'Pay monthly for ongoing protection',
     12.99,
     'monthly',
-    '["Annual tune-up", "Priority scheduling", "10% off repairs", "Flexible cancellation"]'::jsonb,
+    '["Annual tune-up", "Priority scheduling", "10% off repairs", "Flexible cancellation"]'::JSONB,
     3
-  )
+)
 ON CONFLICT DO NOTHING;
 
 COMMENT ON TABLE subscription_plans IS 'Available subscription plans for customers';

@@ -1,4 +1,8 @@
+import { config } from 'dotenv';
 import { getSupabaseAdmin } from '../src/lib/supabase-admin';
+
+// Load environment variables
+config();
 
 async function checkDatabase() {
   const supabase = getSupabaseAdmin();
@@ -34,8 +38,8 @@ async function checkDatabase() {
       } else {
         console.log(`✅ ${table}: exists`);
       }
-    } catch (err: any) {
-      console.log(`❌ ${table}: ${err.message}`);
+    } catch (err: unknown) {
+      console.log(`❌ ${table}: ${err instanceof Error ? err.message : String(err)}`);
     }
   }
 

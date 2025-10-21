@@ -7,7 +7,9 @@
 -- ============================================================================
 
 -- Walworth County, WI
-INSERT INTO service_areas (zip_code, city, state, county, is_active, notes) VALUES
+INSERT INTO service_areas (
+    zip_code, city, state, county, is_active, notes
+) VALUES
 ('53101', 'Bassett', 'WI', 'Kenosha', true, 'Near Lake Geneva area'),
 ('53104', 'Bristol', 'WI', 'Kenosha', true, 'Kenosha County service area'),
 ('53105', 'Burlington', 'WI', 'Racine', true, 'Near Walworth County'),
@@ -17,7 +19,14 @@ INSERT INTO service_areas (zip_code, city, state, county, is_active, notes) VALU
 ('53121', 'Elkhorn', 'WI', 'Walworth', true, 'Walworth County seat'),
 ('53125', 'Fontana', 'WI', 'Walworth', true, 'Lake Geneva area'),
 ('53128', 'Genoa City', 'WI', 'Walworth', true, 'Walworth County'),
-('53147', 'Lake Geneva', 'WI', 'Walworth', true, 'Lake Geneva - Primary service area'),
+(
+    '53147',
+    'Lake Geneva',
+    'WI',
+    'Walworth',
+    true,
+    'Lake Geneva - Primary service area'
+),
 ('53149', 'Lyons', 'WI', 'Walworth', true, 'Walworth County'),
 ('53167', 'Mukwonago', 'WI', 'Waukesha', true, 'Near Walworth County'),
 ('53168', 'North Prairie', 'WI', 'Waukesha', true, 'Extended service area'),
@@ -55,7 +64,14 @@ INSERT INTO service_areas (zip_code, city, state, county, is_active, notes) VALU
 ('53530', 'Clinton', 'WI', 'Rock', true, 'Rock County'),
 ('53534', 'Edgerton', 'WI', 'Rock', true, 'Rock County'),
 ('53538', 'Evansville', 'WI', 'Rock', true, 'Rock County'),
-('53545', 'Janesville', 'WI', 'Rock', true, 'Janesville - Primary service area'),
+(
+    '53545',
+    'Janesville',
+    'WI',
+    'Rock',
+    true,
+    'Janesville - Primary service area'
+),
 ('53546', 'Janesville', 'WI', 'Rock', true, 'Janesville'),
 ('53547', 'Janesville', 'WI', 'Rock', true, 'Janesville'),
 ('53548', 'Janesville', 'WI', 'Rock', true, 'Janesville'),
@@ -72,7 +88,14 @@ INSERT INTO service_areas (zip_code, city, state, county, is_active, notes) VALU
 ('60033', 'Harvard', 'IL', 'McHenry', true, 'McHenry County'),
 ('60034', 'Hebron', 'IL', 'McHenry', true, 'McHenry County'),
 ('60050', 'McHenry', 'IL', 'McHenry', true, 'McHenry - Primary service area'),
-('60051', 'Johnsburg', 'IL', 'McHenry', true, 'McHenry County - Connor Company location'),
+(
+    '60051',
+    'Johnsburg',
+    'IL',
+    'McHenry',
+    true,
+    'McHenry County - Connor Company location'
+),
 ('60071', 'Richmond', 'IL', 'McHenry', true, 'McHenry County'),
 ('60081', 'Spring Grove', 'IL', 'McHenry', true, 'McHenry County'),
 ('60097', 'Wonder Lake', 'IL', 'McHenry', true, 'McHenry County'),
@@ -110,9 +133,9 @@ INSERT INTO service_areas (zip_code, city, state, county, is_active, notes) VALU
 ('60099', 'Zion', 'IL', 'Lake', true, 'Lake County')
 
 ON CONFLICT (zip_code) DO UPDATE SET
-  is_active = EXCLUDED.is_active,
-  notes = EXCLUDED.notes,
-  updated_at = NOW();
+    is_active = excluded.is_active,
+    notes = excluded.notes,
+    updated_at = NOW();
 
 -- ============================================================================
 -- CONNOR COMPANY SUPPLIER
@@ -120,68 +143,68 @@ ON CONFLICT (zip_code) DO UPDATE SET
 
 -- Insert Connor Company as supplier
 INSERT INTO suppliers (
-  name,
-  contact_name,
-  email,
-  phone,
-  address_line1,
-  address_line2,
-  city,
-  state,
-  zip_code,
-  country,
-  website,
-  business_hours,
-  supplier_type,
-  is_active,
-  payment_terms,
-  notes,
-  created_at,
-  updated_at
+    name,
+    contact_name,
+    email,
+    phone,
+    address_line1,
+    address_line2,
+    city,
+    state,
+    zip_code,
+    country,
+    website,
+    business_hours,
+    supplier_type,
+    is_active,
+    payment_terms,
+    notes,
+    created_at,
+    updated_at
 ) VALUES (
-  'Connor Company',
-  NULL,
-  NULL,
-  '+1 (815) 385-4404',
-  '3918 N Richmond Rd',
-  'Ste B',
-  'Johnsburg',
-  'IL',
-  '60051',
-  'United States',
-  'https://www.connorco.com',
-  'M-F 7:00 AM - 4:30 PM, Saturday and Sunday closed',
-  'HVAC',
-  true,
-  'Net 30',
-  'Primary HVAC parts and equipment supplier in McHenry County',
-  NOW(),
-  NOW()
+    'Connor Company',
+    null,
+    null,
+    '+1 (815) 385-4404',
+    '3918 N Richmond Rd',
+    'Ste B',
+    'Johnsburg',
+    'IL',
+    '60051',
+    'United States',
+    'https://www.connorco.com',
+    'M-F 7:00 AM - 4:30 PM, Saturday and Sunday closed',
+    'HVAC',
+    true,
+    'Net 30',
+    'Primary HVAC parts and equipment supplier in McHenry County',
+    NOW(),
+    NOW()
 )
 ON CONFLICT (name) DO UPDATE SET
-  phone = EXCLUDED.phone,
-  address_line1 = EXCLUDED.address_line1,
-  address_line2 = EXCLUDED.address_line2,
-  city = EXCLUDED.city,
-  state = EXCLUDED.state,
-  zip_code = EXCLUDED.zip_code,
-  website = EXCLUDED.website,
-  business_hours = EXCLUDED.business_hours,
-  is_active = EXCLUDED.is_active,
-  updated_at = NOW();
+    phone = excluded.phone,
+    address_line1 = excluded.address_line1,
+    address_line2 = excluded.address_line2,
+    city = excluded.city,
+    state = excluded.state,
+    zip_code = excluded.zip_code,
+    website = excluded.website,
+    business_hours = excluded.business_hours,
+    is_active = excluded.is_active,
+    updated_at = NOW();
 
 -- ============================================================================
 -- SERVICE AREA STATISTICS UPDATE
 -- ============================================================================
 
 -- Create function to get service area coverage statistics
-CREATE OR REPLACE FUNCTION get_service_area_stats()
+CREATE OR REPLACE FUNCTION GET_SERVICE_AREA_STATS()
 RETURNS TABLE (
-  total_zip_codes BIGINT,
-  active_zip_codes BIGINT,
-  states_covered BIGINT,
-  counties_covered BIGINT,
-  cities_covered BIGINT
+    total_zip_codes BIGINT,
+    active_zip_codes BIGINT,
+    states_covered BIGINT,
+    counties_covered BIGINT,
+    cities_covered BIGINT
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -196,7 +219,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Create function to check if zip code is in service area
-CREATE OR REPLACE FUNCTION is_zip_code_serviced(p_zip_code VARCHAR(10))
+CREATE OR REPLACE FUNCTION IS_ZIP_CODE_SERVICED(p_zip_code VARCHAR(10))
 RETURNS BOOLEAN AS $$
 BEGIN
   RETURN EXISTS (
@@ -209,14 +232,14 @@ $$ LANGUAGE plpgsql;
 
 -- Create index for faster zip code lookups
 CREATE INDEX IF NOT EXISTS idx_service_areas_active
-  ON service_areas(zip_code) WHERE is_active = true;
+ON service_areas (zip_code) WHERE is_active = true;
 
 -- ============================================================================
 -- COMMENTS
 -- ============================================================================
 
-COMMENT ON FUNCTION get_service_area_stats IS 'Returns statistics about service area coverage';
-COMMENT ON FUNCTION is_zip_code_serviced IS 'Checks if a zip code is in active service area';
+COMMENT ON FUNCTION GET_SERVICE_AREA_STATS IS 'Returns statistics about service area coverage';
+COMMENT ON FUNCTION IS_ZIP_CODE_SERVICED IS 'Checks if a zip code is in active service area';
 
 -- ============================================================================
 -- COMPLETION LOG

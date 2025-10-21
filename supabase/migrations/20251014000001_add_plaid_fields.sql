@@ -12,8 +12,12 @@ ADD COLUMN IF NOT EXISTS plaid_institution_id TEXT,
 ADD COLUMN IF NOT EXISTS plaid_institution_name TEXT;
 
 -- Add indexes for Plaid fields
-CREATE INDEX IF NOT EXISTS idx_payment_methods_plaid_item_id ON payment_methods(plaid_item_id);
-CREATE INDEX IF NOT EXISTS idx_payment_methods_plaid_account_id ON payment_methods(plaid_account_id);
+CREATE INDEX IF NOT EXISTS idx_payment_methods_plaid_item_id ON payment_methods (
+    plaid_item_id
+);
+CREATE INDEX IF NOT EXISTS idx_payment_methods_plaid_account_id ON payment_methods (
+    plaid_account_id
+);
 
 -- Add comments for documentation
 COMMENT ON COLUMN payment_methods.plaid_access_token IS 'Plaid access token for bank account (encrypt in production)';

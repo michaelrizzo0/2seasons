@@ -14,26 +14,30 @@ DROP TABLE IF EXISTS metrics_data CASCADE;
 
 -- Create partitioned metrics table
 CREATE TABLE metrics_data (
-  id UUID DEFAULT gen_random_uuid(),
-  metric_name VARCHAR(100) NOT NULL,
-  value DECIMAL(20, 4) NOT NULL,
-  unit VARCHAR(50),
-  tags JSONB DEFAULT '{}'::jsonb,
-  timestamp TIMESTAMPTZ NOT NULL,
-  created_at TIMESTAMPTZ DEFAULT NOW(),
+    id UUID DEFAULT gen_random_uuid(),
+    metric_name VARCHAR(100) NOT NULL,
+    value DECIMAL(20, 4) NOT NULL,
+    unit VARCHAR(50),
+    tags JSONB DEFAULT '{}'::JSONB,
+    timestamp TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT now(),
 
-  -- Partition key must be part of primary key
-  PRIMARY KEY (timestamp, id)
+    -- Partition key must be part of primary key
+    PRIMARY KEY (timestamp, id)
 ) PARTITION BY RANGE (timestamp);
 
 -- Create indexes optimized for time-series queries
-CREATE INDEX idx_metrics_data_timestamp ON metrics_data(timestamp DESC);
-CREATE INDEX idx_metrics_data_metric_name ON metrics_data(metric_name, timestamp DESC);
-CREATE INDEX idx_metrics_data_tags ON metrics_data USING GIN(tags);
+CREATE INDEX idx_metrics_data_timestamp ON metrics_data (timestamp DESC);
+CREATE INDEX idx_metrics_data_metric_name ON metrics_data (
+    metric_name, timestamp DESC
+);
+CREATE INDEX idx_metrics_data_tags ON metrics_data USING gin (tags);
 
 -- Enable RLS
 ALTER TABLE metrics_data ENABLE ROW LEVEL SECURITY;
-CREATE POLICY service_role_all ON metrics_data FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON metrics_data FOR ALL TO service_role USING (
+    true
+);
 
 -- =====================================================
 -- 2. AUTOMATIC PARTITION MANAGEMENT
@@ -41,9 +45,9 @@ CREATE POLICY service_role_all ON metrics_data FOR ALL TO service_role USING (tr
 
 -- Function to create monthly partitions
 CREATE OR REPLACE FUNCTION create_metrics_partition(
-  p_start_date DATE
+    p_start_date DATE
 )
-RETURNS void
+RETURNS VOID
 SET search_path = public, pg_temp
 LANGUAGE plpgsql
 AS $$
@@ -80,7 +84,7 @@ $$;
 
 -- Function to ensure partitions exist for next 3 months
 CREATE OR REPLACE FUNCTION ensure_metrics_partitions()
-RETURNS void
+RETURNS VOID
 SET search_path = public, pg_temp
 LANGUAGE plpgsql
 AS $$
@@ -108,85 +112,94 @@ SELECT ensure_metrics_partitions();
 DROP MATERIALIZED VIEW IF EXISTS metrics_1min_agg CASCADE;
 CREATE MATERIALIZED VIEW metrics_1min_agg AS
 SELECT
-  DATE_TRUNC('minute', timestamp) AS bucket,
-  metric_name,
-  COUNT(*) as count,
-  AVG(value) as avg_value,
-  MIN(value) as min_value,
-  MAX(value) as max_value,
-  PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY value) as p50_value,
-  PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY value) as p95_value,
-  PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY value) as p99_value,
-  tags
+    date_trunc('minute', timestamp) AS bucket,
+    metric_name,
+    count(*) AS count,
+    avg(value) AS avg_value,
+    min(value) AS min_value,
+    max(value) AS max_value,
+    percentile_cont(0.5) WITHIN GROUP (ORDER BY value) AS p50_value,
+    percentile_cont(0.95) WITHIN GROUP (ORDER BY value) AS p95_value,
+    percentile_cont(0.99) WITHIN GROUP (ORDER BY value) AS p99_value,
+    tags
 FROM metrics_data
-WHERE timestamp >= NOW() - INTERVAL '24 hours'  -- Only recent data
+WHERE timestamp >= now() - INTERVAL '24 hours'  -- Only recent data
 GROUP BY 1, 2, 10;
 
-CREATE UNIQUE INDEX idx_metrics_1min_agg_pk ON metrics_1min_agg(bucket, metric_name, tags);
-CREATE INDEX idx_metrics_1min_agg_bucket ON metrics_1min_agg(bucket DESC);
+CREATE UNIQUE INDEX idx_metrics_1min_agg_pk ON metrics_1min_agg (
+    bucket, metric_name, tags
+);
+CREATE INDEX idx_metrics_1min_agg_bucket ON metrics_1min_agg (bucket DESC);
 
 -- 5-minute aggregates
 DROP MATERIALIZED VIEW IF EXISTS metrics_5min_agg CASCADE;
 CREATE MATERIALIZED VIEW metrics_5min_agg AS
 SELECT
-  DATE_TRUNC('hour', timestamp) +
-    (EXTRACT(MINUTE FROM timestamp)::INTEGER / 5) * INTERVAL '5 minutes' AS bucket,
-  metric_name,
-  COUNT(*) as count,
-  AVG(value) as avg_value,
-  MIN(value) as min_value,
-  MAX(value) as max_value,
-  PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY value) as p50_value,
-  PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY value) as p95_value,
-  PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY value) as p99_value,
-  tags
+    date_trunc('hour', timestamp)
+    + (extract(MINUTE FROM timestamp)::INTEGER / 5)
+    * INTERVAL '5 minutes' AS bucket,
+    metric_name,
+    count(*) AS count,
+    avg(value) AS avg_value,
+    min(value) AS min_value,
+    max(value) AS max_value,
+    percentile_cont(0.5) WITHIN GROUP (ORDER BY value) AS p50_value,
+    percentile_cont(0.95) WITHIN GROUP (ORDER BY value) AS p95_value,
+    percentile_cont(0.99) WITHIN GROUP (ORDER BY value) AS p99_value,
+    tags
 FROM metrics_data
-WHERE timestamp >= NOW() - INTERVAL '7 days'
+WHERE timestamp >= now() - INTERVAL '7 days'
 GROUP BY 1, 2, 10;
 
-CREATE UNIQUE INDEX idx_metrics_5min_agg_pk ON metrics_5min_agg(bucket, metric_name, tags);
-CREATE INDEX idx_metrics_5min_agg_bucket ON metrics_5min_agg(bucket DESC);
+CREATE UNIQUE INDEX idx_metrics_5min_agg_pk ON metrics_5min_agg (
+    bucket, metric_name, tags
+);
+CREATE INDEX idx_metrics_5min_agg_bucket ON metrics_5min_agg (bucket DESC);
 
 -- Hourly aggregates
 DROP MATERIALIZED VIEW IF EXISTS metrics_hourly_agg CASCADE;
 CREATE MATERIALIZED VIEW metrics_hourly_agg AS
 SELECT
-  DATE_TRUNC('hour', timestamp) AS bucket,
-  metric_name,
-  COUNT(*) as count,
-  AVG(value) as avg_value,
-  MIN(value) as min_value,
-  MAX(value) as max_value,
-  PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY value) as p50_value,
-  PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY value) as p95_value,
-  PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY value) as p99_value,
-  tags
+    date_trunc('hour', timestamp) AS bucket,
+    metric_name,
+    count(*) AS count,
+    avg(value) AS avg_value,
+    min(value) AS min_value,
+    max(value) AS max_value,
+    percentile_cont(0.5) WITHIN GROUP (ORDER BY value) AS p50_value,
+    percentile_cont(0.95) WITHIN GROUP (ORDER BY value) AS p95_value,
+    percentile_cont(0.99) WITHIN GROUP (ORDER BY value) AS p99_value,
+    tags
 FROM metrics_data
-WHERE timestamp >= NOW() - INTERVAL '30 days'
+WHERE timestamp >= now() - INTERVAL '30 days'
 GROUP BY 1, 2, 10;
 
-CREATE UNIQUE INDEX idx_metrics_hourly_agg_pk ON metrics_hourly_agg(bucket, metric_name, tags);
-CREATE INDEX idx_metrics_hourly_agg_bucket ON metrics_hourly_agg(bucket DESC);
+CREATE UNIQUE INDEX idx_metrics_hourly_agg_pk ON metrics_hourly_agg (
+    bucket, metric_name, tags
+);
+CREATE INDEX idx_metrics_hourly_agg_bucket ON metrics_hourly_agg (bucket DESC);
 
 -- Daily aggregates
 DROP MATERIALIZED VIEW IF EXISTS metrics_daily_agg CASCADE;
 CREATE MATERIALIZED VIEW metrics_daily_agg AS
 SELECT
-  DATE_TRUNC('day', timestamp) AS bucket,
-  metric_name,
-  COUNT(*) as count,
-  AVG(value) as avg_value,
-  MIN(value) as min_value,
-  MAX(value) as max_value,
-  PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY value) as p50_value,
-  PERCENTILE_CONT(0.95) WITHIN GROUP (ORDER BY value) as p95_value,
-  PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY value) as p99_value,
-  tags
+    date_trunc('day', timestamp) AS bucket,
+    metric_name,
+    count(*) AS count,
+    avg(value) AS avg_value,
+    min(value) AS min_value,
+    max(value) AS max_value,
+    percentile_cont(0.5) WITHIN GROUP (ORDER BY value) AS p50_value,
+    percentile_cont(0.95) WITHIN GROUP (ORDER BY value) AS p95_value,
+    percentile_cont(0.99) WITHIN GROUP (ORDER BY value) AS p99_value,
+    tags
 FROM metrics_data
 GROUP BY 1, 2, 10;
 
-CREATE UNIQUE INDEX idx_metrics_daily_agg_pk ON metrics_daily_agg(bucket, metric_name, tags);
-CREATE INDEX idx_metrics_daily_agg_bucket ON metrics_daily_agg(bucket DESC);
+CREATE UNIQUE INDEX idx_metrics_daily_agg_pk ON metrics_daily_agg (
+    bucket, metric_name, tags
+);
+CREATE INDEX idx_metrics_daily_agg_bucket ON metrics_daily_agg (bucket DESC);
 
 -- =====================================================
 -- 4. AUTOMATIC REFRESH FUNCTIONS
@@ -194,7 +207,7 @@ CREATE INDEX idx_metrics_daily_agg_bucket ON metrics_daily_agg(bucket DESC);
 
 -- Function to refresh all materialized views
 CREATE OR REPLACE FUNCTION refresh_metrics_aggregates()
-RETURNS void
+RETURNS VOID
 SET search_path = public, pg_temp
 LANGUAGE plpgsql
 AS $$
@@ -215,9 +228,9 @@ $$;
 
 -- Function to drop old partitions (data retention)
 CREATE OR REPLACE FUNCTION cleanup_old_metrics(
-  p_retention_months INTEGER DEFAULT 12
+    p_retention_months INTEGER DEFAULT 12
 )
-RETURNS void
+RETURNS VOID
 SET search_path = public, pg_temp
 LANGUAGE plpgsql
 AS $$
@@ -246,18 +259,18 @@ $$;
 
 -- Function to get metrics with automatic aggregate selection
 CREATE OR REPLACE FUNCTION get_metrics(
-  p_metric_name VARCHAR,
-  p_start_time TIMESTAMPTZ,
-  p_end_time TIMESTAMPTZ,
-  p_interval VARCHAR DEFAULT 'auto'
+    p_metric_name VARCHAR,
+    p_start_time TIMESTAMPTZ,
+    p_end_time TIMESTAMPTZ,
+    p_interval VARCHAR DEFAULT 'auto'
 )
-RETURNS TABLE(
-  bucket TIMESTAMPTZ,
-  metric_name VARCHAR,
-  avg_value DECIMAL,
-  min_value DECIMAL,
-  max_value DECIMAL,
-  p95_value DECIMAL
+RETURNS TABLE (
+    bucket TIMESTAMPTZ,
+    metric_name VARCHAR,
+    avg_value DECIMAL,
+    min_value DECIMAL,
+    max_value DECIMAL,
+    p95_value DECIMAL
 )
 SET search_path = public, pg_temp
 LANGUAGE plpgsql
@@ -344,15 +357,24 @@ COMMENT ON FUNCTION cleanup_old_metrics IS
 
 CREATE OR REPLACE VIEW metrics_partition_stats AS
 SELECT
-  schemaname,
-  tablename,
-  pg_size_pretty(pg_total_relation_size(schemaname||'.'||tablename)) as total_size,
-  pg_size_pretty(pg_relation_size(schemaname||'.'||tablename)) as table_size,
-  pg_size_pretty(pg_total_relation_size(schemaname||'.'||tablename) - pg_relation_size(schemaname||'.'||tablename)) as indexes_size,
-  (SELECT COUNT(*) FROM pg_class WHERE relname = tablename) as row_count_estimate
+    schemaname,
+    tablename,
+    pg_size_pretty(pg_total_relation_size(schemaname || '.' || tablename))
+        AS total_size,
+    pg_size_pretty(pg_relation_size(schemaname || '.' || tablename))
+        AS table_size,
+    pg_size_pretty(
+        pg_total_relation_size(schemaname || '.' || tablename)
+        - pg_relation_size(schemaname || '.' || tablename)
+    ) AS indexes_size,
+    (
+        SELECT count(*) FROM pg_class
+        WHERE relname = tablename)
+        AS row_count_estimate
 FROM pg_tables
-WHERE schemaname = 'public'
-  AND tablename LIKE 'metrics_data_%'
+WHERE
+    schemaname = 'public'
+    AND tablename LIKE 'metrics_data_%'
 ORDER BY tablename DESC;
 
 -- =====================================================

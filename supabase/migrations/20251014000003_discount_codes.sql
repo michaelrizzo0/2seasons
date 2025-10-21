@@ -3,81 +3,99 @@
 
 -- Create discount_codes table
 CREATE TABLE IF NOT EXISTS discount_codes (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  code TEXT UNIQUE NOT NULL,
-  description TEXT,
-  discount_type TEXT NOT NULL CHECK (discount_type IN ('percentage', 'fixed')),
-  discount_value DECIMAL(10,2) NOT NULL CHECK (discount_value > 0),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    code TEXT UNIQUE NOT NULL,
+    description TEXT,
+    discount_type TEXT NOT NULL CHECK (
+        discount_type IN ('percentage', 'fixed')
+    ),
+    discount_value DECIMAL(10, 2) NOT NULL CHECK (discount_value > 0),
 
-  -- Usage limits
-  max_uses INTEGER, -- NULL = unlimited
-  uses_count INTEGER NOT NULL DEFAULT 0,
-  max_uses_per_customer INTEGER DEFAULT 1,
+    -- Usage limits
+    max_uses INTEGER, -- NULL = unlimited
+    uses_count INTEGER NOT NULL DEFAULT 0,
+    max_uses_per_customer INTEGER DEFAULT 1,
 
-  -- Validity
-  valid_from TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  valid_until TIMESTAMPTZ,
-  is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    -- Validity
+    valid_from TIMESTAMPTZ NOT NULL DEFAULT now(),
+    valid_until TIMESTAMPTZ,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
 
-  -- Restrictions
-  min_purchase_amount DECIMAL(10,2),
-  applies_to_service_types TEXT[], -- NULL = all services
+    -- Restrictions
+    min_purchase_amount DECIMAL(10, 2),
+    applies_to_service_types TEXT [], -- NULL = all services
 
-  -- Auto-assignment for cancellations
-  auto_assign_on_cancellation BOOLEAN NOT NULL DEFAULT FALSE,
-  auto_assign_on_reschedule BOOLEAN NOT NULL DEFAULT FALSE,
+    -- Auto-assignment for cancellations
+    auto_assign_on_cancellation BOOLEAN NOT NULL DEFAULT FALSE,
+    auto_assign_on_reschedule BOOLEAN NOT NULL DEFAULT FALSE,
 
-  -- Tracking
-  created_by UUID REFERENCES employees(id),
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    -- Tracking
+    created_by UUID REFERENCES employees (id),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
 -- Create discount_code_usage table to track who used what
 CREATE TABLE IF NOT EXISTS discount_code_usage (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  discount_code_id UUID NOT NULL REFERENCES discount_codes(id) ON DELETE CASCADE,
-  customer_id UUID NOT NULL REFERENCES customers(id),
-  booking_id UUID REFERENCES bookings(id),
-  invoice_id UUID REFERENCES invoices(id),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    discount_code_id UUID NOT NULL REFERENCES discount_codes (
+        id
+    ) ON DELETE CASCADE,
+    customer_id UUID NOT NULL REFERENCES customers (id),
+    booking_id UUID REFERENCES bookings (id),
+    invoice_id UUID REFERENCES invoices (id),
 
-  discount_amount DECIMAL(10,2) NOT NULL,
+    discount_amount DECIMAL(10, 2) NOT NULL,
 
-  used_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    used_at TIMESTAMPTZ NOT NULL DEFAULT now(),
 
-  UNIQUE(discount_code_id, customer_id, booking_id)
+    UNIQUE (discount_code_id, customer_id, booking_id)
 );
 
 -- Create customer_discount_assignments table (for auto-assigned codes)
 CREATE TABLE IF NOT EXISTS customer_discount_assignments (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  customer_id UUID NOT NULL REFERENCES customers(id),
-  discount_code_id UUID NOT NULL REFERENCES discount_codes(id) ON DELETE CASCADE,
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    customer_id UUID NOT NULL REFERENCES customers (id),
+    discount_code_id UUID NOT NULL REFERENCES discount_codes (
+        id
+    ) ON DELETE CASCADE,
 
-  reason TEXT NOT NULL CHECK (reason IN ('cancellation', 'reschedule', 'manual')),
-  original_booking_id UUID REFERENCES bookings(id),
+    reason TEXT NOT NULL CHECK (
+        reason IN ('cancellation', 'reschedule', 'manual')
+    ),
+    original_booking_id UUID REFERENCES bookings (id),
 
-  assigned_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  expires_at TIMESTAMPTZ,
-  used BOOLEAN NOT NULL DEFAULT FALSE,
-  used_at TIMESTAMPTZ,
+    assigned_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    expires_at TIMESTAMPTZ,
+    used BOOLEAN NOT NULL DEFAULT FALSE,
+    used_at TIMESTAMPTZ,
 
-  assigned_by UUID REFERENCES employees(id),
+    assigned_by UUID REFERENCES employees (id),
 
-  UNIQUE(customer_id, discount_code_id, original_booking_id)
+    UNIQUE (customer_id, discount_code_id, original_booking_id)
 );
 
 -- Indexes for performance
-CREATE INDEX idx_discount_codes_code ON discount_codes(code);
-CREATE INDEX idx_discount_codes_active ON discount_codes(is_active) WHERE is_active = TRUE;
-CREATE INDEX idx_discount_codes_auto_assign ON discount_codes(auto_assign_on_cancellation, auto_assign_on_reschedule)
-  WHERE is_active = TRUE;
+CREATE INDEX idx_discount_codes_code ON discount_codes (code);
+CREATE INDEX idx_discount_codes_active ON discount_codes (
+    is_active
+) WHERE is_active
+= TRUE;
+CREATE INDEX idx_discount_codes_auto_assign ON discount_codes (
+    auto_assign_on_cancellation, auto_assign_on_reschedule
+)
+WHERE is_active = TRUE;
 
-CREATE INDEX idx_discount_usage_customer ON discount_code_usage(customer_id);
-CREATE INDEX idx_discount_usage_code ON discount_code_usage(discount_code_id);
+CREATE INDEX idx_discount_usage_customer ON discount_code_usage (customer_id);
+CREATE INDEX idx_discount_usage_code ON discount_code_usage (discount_code_id);
 
-CREATE INDEX idx_customer_discounts_customer ON customer_discount_assignments(customer_id);
-CREATE INDEX idx_customer_discounts_unused ON customer_discount_assignments(customer_id, used) WHERE used = FALSE;
+CREATE INDEX idx_customer_discounts_customer ON customer_discount_assignments (
+    customer_id
+);
+CREATE INDEX idx_customer_discounts_unused ON customer_discount_assignments (
+    customer_id, used
+) WHERE used
+= FALSE;
 
 -- RLS Policies
 
@@ -85,76 +103,81 @@ CREATE INDEX idx_customer_discounts_unused ON customer_discount_assignments(cust
 ALTER TABLE discount_codes ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Admins and CEOs can manage discount codes"
-  ON discount_codes
-  FOR ALL
-  USING (
+ON discount_codes
+FOR ALL
+USING (
     auth.uid() IN (
-      SELECT id FROM employees WHERE role IN ('admin', 'ceo') AND status = 'active'
+        SELECT id
+        FROM employees
+        WHERE role IN ('admin', 'ceo') AND status = 'active'
     )
-  );
+);
 
 CREATE POLICY "Active employees can view active codes"
-  ON discount_codes
-  FOR SELECT
-  USING (
+ON discount_codes
+FOR SELECT
+USING (
     is_active = TRUE
     AND auth.uid() IN (
-      SELECT id FROM employees WHERE status = 'active'
+        SELECT id FROM employees
+        WHERE status = 'active'
     )
-  );
+);
 
 -- discount_code_usage: Employees can view, system can insert
 ALTER TABLE discount_code_usage ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Employees can view discount usage"
-  ON discount_code_usage
-  FOR SELECT
-  USING (
+ON discount_code_usage
+FOR SELECT
+USING (
     auth.uid() IN (
-      SELECT id FROM employees WHERE status = 'active'
+        SELECT id FROM employees
+        WHERE status = 'active'
     )
-  );
+);
 
 CREATE POLICY "Service role can manage usage records"
-  ON discount_code_usage
-  FOR ALL
-  USING (auth.jwt()->>'role' = 'service_role');
+ON discount_code_usage
+FOR ALL
+USING (auth.jwt() ->> 'role' = 'service_role');
 
 -- customer_discount_assignments: Customers can view their own, employees can view all
 ALTER TABLE customer_discount_assignments ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Customers can view their own discount assignments"
-  ON customer_discount_assignments
-  FOR SELECT
-  USING (customer_id = auth.uid());
+ON customer_discount_assignments
+FOR SELECT
+USING (customer_id = auth.uid());
 
 CREATE POLICY "Employees can view all discount assignments"
-  ON customer_discount_assignments
-  FOR SELECT
-  USING (
+ON customer_discount_assignments
+FOR SELECT
+USING (
     auth.uid() IN (
-      SELECT id FROM employees WHERE status = 'active'
+        SELECT id FROM employees
+        WHERE status = 'active'
     )
-  );
+);
 
 CREATE POLICY "Service role can manage assignments"
-  ON customer_discount_assignments
-  FOR ALL
-  USING (auth.jwt()->>'role' = 'service_role');
+ON customer_discount_assignments
+FOR ALL
+USING (auth.jwt() ->> 'role' = 'service_role');
 
 -- Function to validate discount code
 CREATE OR REPLACE FUNCTION validate_discount_code(
-  p_code TEXT,
-  p_customer_id UUID,
-  p_subtotal DECIMAL
+    p_code TEXT,
+    p_customer_id UUID,
+    p_subtotal DECIMAL
 )
 RETURNS TABLE (
-  valid BOOLEAN,
-  discount_code_id UUID,
-  discount_type TEXT,
-  discount_value DECIMAL,
-  discount_amount DECIMAL,
-  message TEXT
+    valid BOOLEAN,
+    discount_code_id UUID,
+    discount_type TEXT,
+    discount_value DECIMAL,
+    discount_amount DECIMAL,
+    message TEXT
 ) AS $$
 DECLARE
   v_code discount_codes%ROWTYPE;
@@ -223,11 +246,11 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Function to apply discount code
 CREATE OR REPLACE FUNCTION apply_discount_code(
-  p_code TEXT,
-  p_customer_id UUID,
-  p_booking_id UUID,
-  p_invoice_id UUID,
-  p_discount_amount DECIMAL
+    p_code TEXT,
+    p_customer_id UUID,
+    p_booking_id UUID,
+    p_invoice_id UUID,
+    p_discount_amount DECIMAL
 )
 RETURNS BOOLEAN AS $$
 DECLARE
@@ -283,27 +306,27 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER discount_codes_updated_at
-  BEFORE UPDATE ON discount_codes
-  FOR EACH ROW
-  EXECUTE FUNCTION update_discount_codes_updated_at();
+BEFORE UPDATE ON discount_codes
+FOR EACH ROW
+EXECUTE FUNCTION update_discount_codes_updated_at();
 
 -- Insert default cancellation discount code
 INSERT INTO discount_codes (
-  code,
-  description,
-  discount_type,
-  discount_value,
-  max_uses_per_customer,
-  auto_assign_on_cancellation,
-  auto_assign_on_reschedule,
-  is_active
+    code,
+    description,
+    discount_type,
+    discount_value,
+    max_uses_per_customer,
+    auto_assign_on_cancellation,
+    auto_assign_on_reschedule,
+    is_active
 ) VALUES (
-  'SORRY15',
-  'Automatic 15% discount for company-side cancellations',
-  'percentage',
-  15.00,
-  1,
-  TRUE,
-  TRUE,
-  TRUE
+    'SORRY15',
+    'Automatic 15% discount for company-side cancellations',
+    'percentage',
+    15.00,
+    1,
+    TRUE,
+    TRUE,
+    TRUE
 ) ON CONFLICT (code) DO NOTHING;

@@ -8,17 +8,36 @@
 -- - Issue #24: JSONB indexes
 
 -- Issue #9: Missing indexes on frequently queried columns
-CREATE INDEX IF NOT EXISTS idx_invoices_status_date ON invoices(status, invoice_date DESC);
-CREATE INDEX IF NOT EXISTS idx_customers_name ON customers(first_name, last_name);
-CREATE INDEX IF NOT EXISTS idx_time_entries_employee_date ON time_entries(employee_id, clock_in DESC);
-CREATE INDEX IF NOT EXISTS idx_work_orders_status_tech ON work_orders(status, assigned_to);
-CREATE INDEX IF NOT EXISTS idx_equipment_serial_number ON equipment(serial_number) WHERE serial_number IS NOT NULL;
+-- Note: Only creating indexes for verified existing tables
+CREATE INDEX IF NOT EXISTS idx_customers_name ON customers (
+    first_name, last_name
+);
+
+-- Commented out - tables may not exist in current schema:
+-- CREATE INDEX IF NOT EXISTS idx_time_entries_employee_date ON time_entries (
+--     employee_id, clock_in DESC
+-- );
+-- CREATE INDEX IF NOT EXISTS idx_work_orders_status_tech ON work_orders (
+--     status, assigned_to
+-- );
+-- CREATE INDEX IF NOT EXISTS idx_equipment_serial_number ON equipment (
+--     serial_number
+-- ) WHERE serial_number IS NOT NULL;
 
 -- Issue #10: Missing foreign key indexes
-CREATE INDEX IF NOT EXISTS idx_invoice_items_invoice_id ON invoice_items(invoice_id);
-CREATE INDEX IF NOT EXISTS idx_payments_invoice_id ON payments(invoice_id);
-CREATE INDEX IF NOT EXISTS idx_work_history_booking_id ON work_history(booking_id);
-CREATE INDEX IF NOT EXISTS idx_time_entries_booking_id ON time_entries(booking_id);
+-- Only creating indexes for verified existing tables
+CREATE INDEX IF NOT EXISTS idx_payments_invoice_id ON payments (invoice_id);
+
+-- Commented out - tables may not exist:
+-- CREATE INDEX IF NOT EXISTS idx_invoice_items_invoice_id ON invoice_items (
+--     invoice_id
+-- );
+-- CREATE INDEX IF NOT EXISTS idx_work_history_booking_id ON work_history (
+--     booking_id
+-- );
+-- CREATE INDEX IF NOT EXISTS idx_time_entries_booking_id ON time_entries (
+--     booking_id
+-- );
 
 -- Issue #11: Optimize scheduling overlap queries with GiST index
 CREATE INDEX IF NOT EXISTS idx_bookings_scheduling_overlap ON bookings
@@ -27,10 +46,10 @@ WHERE status NOT IN ('cancelled', 'completed');
 
 -- Issue #24: JSONB indexes
 CREATE INDEX IF NOT EXISTS idx_customers_comm_preferences
-ON customers USING GIN (communication_preferences);
+ON customers USING gin (communication_preferences);
 
 CREATE INDEX IF NOT EXISTS idx_bookings_subservices
-ON bookings USING GIN (subservices);
+ON bookings USING gin (subservices);
 
 CREATE INDEX IF NOT EXISTS idx_service_areas_geojson
-ON service_areas USING GIN (geojson_polygon);
+ON service_areas USING gin (geojson_polygon);

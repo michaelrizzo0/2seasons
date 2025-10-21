@@ -22,40 +22,64 @@ ALTER TABLE analytics_daily_metrics ENABLE ROW LEVEL SECURITY;
 
 -- Service role bypass policies for analytics
 DROP POLICY IF EXISTS service_role_all ON analytics_cache;
-CREATE POLICY service_role_all ON analytics_cache FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON analytics_cache FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON analytics_demand_patterns;
-CREATE POLICY service_role_all ON analytics_demand_patterns FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON analytics_demand_patterns FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON analytics_cohorts;
-CREATE POLICY service_role_all ON analytics_cohorts FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON analytics_cohorts FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON analytics_kpis;
-CREATE POLICY service_role_all ON analytics_kpis FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON analytics_kpis FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON analytics_service_area_metrics;
-CREATE POLICY service_role_all ON analytics_service_area_metrics FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON analytics_service_area_metrics FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON analytics_technician_performance;
-CREATE POLICY service_role_all ON analytics_technician_performance FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON analytics_technician_performance FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON analytics_campaign_performance;
-CREATE POLICY service_role_all ON analytics_campaign_performance FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON analytics_campaign_performance FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON analytics_equipment_predictions;
-CREATE POLICY service_role_all ON analytics_equipment_predictions FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON analytics_equipment_predictions FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON analytics_customer_ltv;
-CREATE POLICY service_role_all ON analytics_customer_ltv FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON analytics_customer_ltv FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON analytics_forecasts;
-CREATE POLICY service_role_all ON analytics_forecasts FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON analytics_forecasts FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON analytics_forecast_models;
-CREATE POLICY service_role_all ON analytics_forecast_models FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON analytics_forecast_models FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON analytics_daily_metrics;
-CREATE POLICY service_role_all ON analytics_daily_metrics FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON analytics_daily_metrics FOR ALL TO service_role USING (
+    true
+);
 
 -- =====================================================
 -- ENABLE RLS ON MARKETING TABLES
@@ -82,58 +106,94 @@ ALTER TABLE marketing_campaigns ENABLE ROW LEVEL SECURITY;
 
 -- Service role bypass policies for marketing
 DROP POLICY IF EXISTS service_role_all ON marketing_calendar;
-CREATE POLICY service_role_all ON marketing_calendar FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON marketing_calendar FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON marketing_ab_tests;
-CREATE POLICY service_role_all ON marketing_ab_tests FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON marketing_ab_tests FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON marketing_review_requests;
-CREATE POLICY service_role_all ON marketing_review_requests FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON marketing_review_requests FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON marketing_referrals;
-CREATE POLICY service_role_all ON marketing_referrals FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON marketing_referrals FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON marketing_lead_activities;
-CREATE POLICY service_role_all ON marketing_lead_activities FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON marketing_lead_activities FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON marketing_leads;
-CREATE POLICY service_role_all ON marketing_leads FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON marketing_leads FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON marketing_offer_redemptions;
-CREATE POLICY service_role_all ON marketing_offer_redemptions FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON marketing_offer_redemptions FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON marketing_offers;
-CREATE POLICY service_role_all ON marketing_offers FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON marketing_offers FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON marketing_customer_tags;
-CREATE POLICY service_role_all ON marketing_customer_tags FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON marketing_customer_tags FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON marketing_segment_members;
-CREATE POLICY service_role_all ON marketing_segment_members FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON marketing_segment_members FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON marketing_segments;
-CREATE POLICY service_role_all ON marketing_segments FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON marketing_segments FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON marketing_workflow_enrollments;
-CREATE POLICY service_role_all ON marketing_workflow_enrollments FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON marketing_workflow_enrollments FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON marketing_workflow_steps;
-CREATE POLICY service_role_all ON marketing_workflow_steps FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON marketing_workflow_steps FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON marketing_workflows;
-CREATE POLICY service_role_all ON marketing_workflows FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON marketing_workflows FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON marketing_campaign_messages;
-CREATE POLICY service_role_all ON marketing_campaign_messages FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON marketing_campaign_messages FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON marketing_sms_templates;
-CREATE POLICY service_role_all ON marketing_sms_templates FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON marketing_sms_templates FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON marketing_email_templates;
-CREATE POLICY service_role_all ON marketing_email_templates FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON marketing_email_templates FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON marketing_campaigns;
-CREATE POLICY service_role_all ON marketing_campaigns FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON marketing_campaigns FOR ALL TO service_role USING (
+    true
+);
 
 -- =====================================================
 -- ENABLE RLS ON INVENTORY TABLES
@@ -154,40 +214,64 @@ ALTER TABLE inventory_items ENABLE ROW LEVEL SECURITY;
 
 -- Service role bypass policies for inventory
 DROP POLICY IF EXISTS service_role_all ON inventory_transfer_items;
-CREATE POLICY service_role_all ON inventory_transfer_items FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON inventory_transfer_items FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON inventory_transfers;
-CREATE POLICY service_role_all ON inventory_transfers FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON inventory_transfers FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON inventory_cycle_count_lines;
-CREATE POLICY service_role_all ON inventory_cycle_count_lines FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON inventory_cycle_count_lines FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON inventory_cycle_counts;
-CREATE POLICY service_role_all ON inventory_cycle_counts FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON inventory_cycle_counts FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON inventory_alerts;
-CREATE POLICY service_role_all ON inventory_alerts FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON inventory_alerts FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON inventory_transactions;
-CREATE POLICY service_role_all ON inventory_transactions FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON inventory_transactions FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON purchase_order_items;
-CREATE POLICY service_role_all ON purchase_order_items FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON purchase_order_items FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON purchase_orders;
-CREATE POLICY service_role_all ON purchase_orders FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON purchase_orders FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON inventory_serial_numbers;
-CREATE POLICY service_role_all ON inventory_serial_numbers FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON inventory_serial_numbers FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON inventory_locations;
-CREATE POLICY service_role_all ON inventory_locations FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON inventory_locations FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON inventory_stock;
-CREATE POLICY service_role_all ON inventory_stock FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON inventory_stock FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON inventory_items;
-CREATE POLICY service_role_all ON inventory_items FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON inventory_items FOR ALL TO service_role USING (
+    true
+);
 
 -- =====================================================
 -- ENABLE RLS ON CUSTOMER PORTAL TABLES
@@ -206,34 +290,54 @@ ALTER TABLE customer_portal_users ENABLE ROW LEVEL SECURITY;
 
 -- Service role bypass policies for customer portal
 DROP POLICY IF EXISTS service_role_all ON customer_reviews;
-CREATE POLICY service_role_all ON customer_reviews FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON customer_reviews FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON customer_maintenance_schedules;
-CREATE POLICY service_role_all ON customer_maintenance_schedules FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON customer_maintenance_schedules FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON customer_portal_preferences;
-CREATE POLICY service_role_all ON customer_portal_preferences FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON customer_portal_preferences FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON customer_payment_methods;
-CREATE POLICY service_role_all ON customer_payment_methods FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON customer_payment_methods FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON customer_notifications;
-CREATE POLICY service_role_all ON customer_notifications FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON customer_notifications FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON customer_documents;
-CREATE POLICY service_role_all ON customer_documents FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON customer_documents FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON customer_service_messages;
-CREATE POLICY service_role_all ON customer_service_messages FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON customer_service_messages FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON customer_service_requests;
-CREATE POLICY service_role_all ON customer_service_requests FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON customer_service_requests FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON customer_portal_sessions;
-CREATE POLICY service_role_all ON customer_portal_sessions FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON customer_portal_sessions FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON customer_portal_users;
-CREATE POLICY service_role_all ON customer_portal_users FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON customer_portal_users FOR ALL TO service_role USING (
+    true
+);
 
 -- =====================================================
 -- ENABLE RLS ON OTHER MISSING TABLES
@@ -245,13 +349,19 @@ ALTER TABLE IF EXISTS technicians ENABLE ROW LEVEL SECURITY;
 
 -- Service role bypass policies
 DROP POLICY IF EXISTS service_role_all ON verifications;
-CREATE POLICY service_role_all ON verifications FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON verifications FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON service_zips;
-CREATE POLICY service_role_all ON service_zips FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON service_zips FOR ALL TO service_role USING (
+    true
+);
 
 DROP POLICY IF EXISTS service_role_all ON technicians;
-CREATE POLICY service_role_all ON technicians FOR ALL TO service_role USING (true);
+CREATE POLICY service_role_all ON technicians FOR ALL TO service_role USING (
+    true
+);
 
 -- =====================================================
 -- FIX FUNCTION SEARCH_PATH SECURITY WARNINGS

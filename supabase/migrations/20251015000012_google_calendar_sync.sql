@@ -9,7 +9,7 @@ CREATE EXTENSION IF NOT EXISTS pgcrypto;
 -- Stores OAuth tokens and connection status for each employee
 CREATE TABLE IF NOT EXISTS google_calendar_connections (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    employee_id UUID NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
+    employee_id UUID NOT NULL REFERENCES employees (id) ON DELETE CASCADE,
 
     -- OAuth credentials (encrypted)
     access_token TEXT NOT NULL,
@@ -23,7 +23,9 @@ CREATE TABLE IF NOT EXISTS google_calendar_connections (
     -- Sync preferences
     sync_enabled BOOLEAN NOT NULL DEFAULT true,
     auto_sync BOOLEAN NOT NULL DEFAULT true,
-    sync_direction VARCHAR(20) NOT NULL DEFAULT 'bidirectional' CHECK (sync_direction IN ('bidirectional', 'to_google', 'from_google')),
+    sync_direction VARCHAR(20) NOT NULL DEFAULT 'bidirectional' CHECK (
+        sync_direction IN ('bidirectional', 'to_google', 'from_google')
+    ),
 
     -- Notification settings
     push_channel_id VARCHAR(255),
@@ -35,32 +37,44 @@ CREATE TABLE IF NOT EXISTS google_calendar_connections (
     sync_future_days INTEGER NOT NULL DEFAULT 90,
 
     -- Status tracking
-    connection_status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK (connection_status IN ('active', 'expired', 'revoked', 'error')),
+    connection_status VARCHAR(20) NOT NULL DEFAULT 'active' CHECK (
+        connection_status IN ('active', 'expired', 'revoked', 'error')
+    ),
     last_sync_at TIMESTAMPTZ,
-    last_sync_status VARCHAR(20) CHECK (last_sync_status IN ('success', 'partial', 'failed')),
+    last_sync_status VARCHAR(20) CHECK (
+        last_sync_status IN ('success', 'partial', 'failed')
+    ),
     last_error TEXT,
 
     -- Metadata
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
 
     -- Constraints
-    UNIQUE(employee_id),
-    UNIQUE(google_email)
+    UNIQUE (employee_id),
+    UNIQUE (google_email)
 );
 
 -- Table: calendar_sync_log
 -- Tracks sync operations history and debugging information
 CREATE TABLE IF NOT EXISTS calendar_sync_log (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    connection_id UUID NOT NULL REFERENCES google_calendar_connections(id) ON DELETE CASCADE,
+    connection_id UUID NOT NULL REFERENCES google_calendar_connections (
+        id
+    ) ON DELETE CASCADE,
 
     -- Sync details
-    sync_type VARCHAR(20) NOT NULL CHECK (sync_type IN ('manual', 'auto', 'webhook', 'initial')),
-    sync_direction VARCHAR(20) NOT NULL CHECK (sync_direction IN ('bidirectional', 'to_google', 'from_google')),
+    sync_type VARCHAR(20) NOT NULL CHECK (
+        sync_type IN ('manual', 'auto', 'webhook', 'initial')
+    ),
+    sync_direction VARCHAR(20) NOT NULL CHECK (
+        sync_direction IN ('bidirectional', 'to_google', 'from_google')
+    ),
 
     -- Results
-    status VARCHAR(20) NOT NULL CHECK (status IN ('started', 'success', 'partial', 'failed')),
+    status VARCHAR(20) NOT NULL CHECK (
+        status IN ('started', 'success', 'partial', 'failed')
+    ),
     events_synced INTEGER NOT NULL DEFAULT 0,
     events_created INTEGER NOT NULL DEFAULT 0,
     events_updated INTEGER NOT NULL DEFAULT 0,
@@ -78,7 +92,7 @@ CREATE TABLE IF NOT EXISTS calendar_sync_log (
     sync_end_date DATE,
 
     -- Metadata
-    started_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    started_at TIMESTAMPTZ NOT NULL DEFAULT now(),
     completed_at TIMESTAMPTZ,
 
     -- Audit
@@ -90,50 +104,85 @@ CREATE TABLE IF NOT EXISTS calendar_sync_log (
 -- Maps bookings to Google Calendar events for two-way sync
 CREATE TABLE IF NOT EXISTS calendar_event_mappings (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    connection_id UUID NOT NULL REFERENCES google_calendar_connections(id) ON DELETE CASCADE,
+    connection_id UUID NOT NULL REFERENCES google_calendar_connections (
+        id
+    ) ON DELETE CASCADE,
 
     -- Mapping
-    booking_id UUID NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
+    booking_id UUID NOT NULL REFERENCES bookings (id) ON DELETE CASCADE,
     google_event_id VARCHAR(255) NOT NULL,
     google_calendar_id VARCHAR(255) NOT NULL,
 
     -- Sync status
-    last_synced_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    sync_status VARCHAR(20) NOT NULL DEFAULT 'synced' CHECK (sync_status IN ('synced', 'pending', 'error', 'conflict')),
+    last_synced_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    sync_status VARCHAR(20) NOT NULL DEFAULT 'synced' CHECK (
+        sync_status IN ('synced', 'pending', 'error', 'conflict')
+    ),
 
     -- Conflict resolution
     booking_version INTEGER NOT NULL DEFAULT 1,
     google_version VARCHAR(50),
-    last_modified_source VARCHAR(20) CHECK (last_modified_source IN ('booking', 'google', 'system')),
+    last_modified_source VARCHAR(20) CHECK (
+        last_modified_source IN ('booking', 'google', 'system')
+    ),
 
     -- Event details snapshot (for conflict detection)
     booking_snapshot JSONB,
     google_snapshot JSONB,
 
     -- Metadata
-    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
 
     -- Constraints
-    UNIQUE(booking_id, connection_id),
-    UNIQUE(google_event_id, connection_id)
+    UNIQUE (booking_id, connection_id),
+    UNIQUE (google_event_id, connection_id)
 );
 
 -- Indexes for performance
-CREATE INDEX IF NOT EXISTS idx_google_calendar_connections_employee ON google_calendar_connections(employee_id);
-CREATE INDEX IF NOT EXISTS idx_google_calendar_connections_status ON google_calendar_connections(connection_status) WHERE sync_enabled = true;
-CREATE INDEX IF NOT EXISTS idx_google_calendar_connections_sync ON google_calendar_connections(last_sync_at) WHERE sync_enabled = true AND connection_status = 'active';
-CREATE INDEX IF NOT EXISTS idx_google_calendar_connections_token_expiry ON google_calendar_connections(token_expiry) WHERE connection_status = 'active';
+CREATE INDEX IF NOT EXISTS idx_google_calendar_connections_employee ON google_calendar_connections (
+    employee_id
+);
+CREATE INDEX IF NOT EXISTS idx_google_calendar_connections_status ON google_calendar_connections (
+    connection_status
+) WHERE sync_enabled
+= true;
+CREATE INDEX IF NOT EXISTS idx_google_calendar_connections_sync ON google_calendar_connections (
+    last_sync_at
+) WHERE sync_enabled
+= true
+AND connection_status = 'active';
+CREATE INDEX IF NOT EXISTS idx_google_calendar_connections_token_expiry ON google_calendar_connections (
+    token_expiry
+) WHERE connection_status
+= 'active';
 
-CREATE INDEX IF NOT EXISTS idx_calendar_sync_log_connection ON calendar_sync_log(connection_id);
-CREATE INDEX IF NOT EXISTS idx_calendar_sync_log_status ON calendar_sync_log(status, started_at DESC);
-CREATE INDEX IF NOT EXISTS idx_calendar_sync_log_created ON calendar_sync_log(started_at DESC);
+CREATE INDEX IF NOT EXISTS idx_calendar_sync_log_connection ON calendar_sync_log (
+    connection_id
+);
+CREATE INDEX IF NOT EXISTS idx_calendar_sync_log_status ON calendar_sync_log (
+    status, started_at DESC
+);
+CREATE INDEX IF NOT EXISTS idx_calendar_sync_log_created ON calendar_sync_log (
+    started_at DESC
+);
 
-CREATE INDEX IF NOT EXISTS idx_calendar_event_mappings_booking ON calendar_event_mappings(booking_id);
-CREATE INDEX IF NOT EXISTS idx_calendar_event_mappings_connection ON calendar_event_mappings(connection_id);
-CREATE INDEX IF NOT EXISTS idx_calendar_event_mappings_google_event ON calendar_event_mappings(google_event_id);
-CREATE INDEX IF NOT EXISTS idx_calendar_event_mappings_sync_status ON calendar_event_mappings(sync_status) WHERE sync_status != 'synced';
-CREATE INDEX IF NOT EXISTS idx_calendar_event_mappings_last_synced ON calendar_event_mappings(last_synced_at);
+CREATE INDEX IF NOT EXISTS idx_calendar_event_mappings_booking ON calendar_event_mappings (
+    booking_id
+);
+CREATE INDEX IF NOT EXISTS idx_calendar_event_mappings_connection ON calendar_event_mappings (
+    connection_id
+);
+CREATE INDEX IF NOT EXISTS idx_calendar_event_mappings_google_event ON calendar_event_mappings (
+    google_event_id
+);
+CREATE INDEX IF NOT EXISTS idx_calendar_event_mappings_sync_status ON calendar_event_mappings (
+    sync_status
+) WHERE sync_status
+!= 'synced';
+CREATE INDEX IF NOT EXISTS idx_calendar_event_mappings_last_synced ON calendar_event_mappings (
+    last_synced_at
+);
 
 -- Function: Update updated_at timestamp
 CREATE OR REPLACE FUNCTION update_calendar_updated_at()
@@ -146,17 +195,19 @@ $$ LANGUAGE plpgsql;
 
 -- Triggers for updated_at
 CREATE TRIGGER update_google_calendar_connections_updated_at
-    BEFORE UPDATE ON google_calendar_connections
-    FOR EACH ROW
-    EXECUTE FUNCTION update_calendar_updated_at();
+BEFORE UPDATE ON google_calendar_connections
+FOR EACH ROW
+EXECUTE FUNCTION update_calendar_updated_at();
 
 CREATE TRIGGER update_calendar_event_mappings_updated_at
-    BEFORE UPDATE ON calendar_event_mappings
-    FOR EACH ROW
-    EXECUTE FUNCTION update_calendar_updated_at();
+BEFORE UPDATE ON calendar_event_mappings
+FOR EACH ROW
+EXECUTE FUNCTION update_calendar_updated_at();
 
 -- Function: Get active connections needing token refresh
-CREATE OR REPLACE FUNCTION get_connections_needing_refresh(buffer_minutes INTEGER DEFAULT 30)
+CREATE OR REPLACE FUNCTION get_connections_needing_refresh(
+    buffer_minutes INTEGER DEFAULT 30
+)
 RETURNS TABLE (
     connection_id UUID,
     employee_id UUID,
@@ -179,7 +230,9 @@ END;
 $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Function: Get connections needing sync
-CREATE OR REPLACE FUNCTION get_connections_needing_sync(interval_minutes INTEGER DEFAULT 15)
+CREATE OR REPLACE FUNCTION get_connections_needing_sync(
+    interval_minutes INTEGER DEFAULT 15
+)
 RETURNS TABLE (
     connection_id UUID,
     employee_id UUID,
@@ -265,9 +318,9 @@ CREATE OR REPLACE FUNCTION record_sync_attempt(
     p_events_updated INTEGER DEFAULT 0,
     p_events_deleted INTEGER DEFAULT 0,
     p_errors_count INTEGER DEFAULT 0,
-    p_error_details JSONB DEFAULT NULL,
-    p_duration_ms INTEGER DEFAULT NULL,
-    p_triggered_by VARCHAR DEFAULT NULL
+    p_error_details JSONB DEFAULT null,
+    p_duration_ms INTEGER DEFAULT null,
+    p_triggered_by VARCHAR DEFAULT null
 ) RETURNS UUID AS $$
 DECLARE
     v_sync_log_id UUID;
@@ -321,67 +374,80 @@ ALTER TABLE calendar_event_mappings ENABLE ROW LEVEL SECURITY;
 
 -- Policy: Employees can manage their own connections
 CREATE POLICY google_calendar_connections_employee_policy ON google_calendar_connections
-    FOR ALL
-    USING (
-        employee_id = auth.uid()
-        OR EXISTS (
-            SELECT 1 FROM employees
-            WHERE id = auth.uid()
+FOR ALL
+USING (
+    employee_id = auth.uid()
+    OR EXISTS (
+        SELECT 1 FROM employees
+        WHERE
+            id = auth.uid()
             AND role IN ('admin', 'manager')
-        )
-    );
+    )
+);
 
 -- Policy: Employees can view their own sync logs
 CREATE POLICY calendar_sync_log_employee_policy ON calendar_sync_log
-    FOR SELECT
-    USING (
-        EXISTS (
-            SELECT 1 FROM google_calendar_connections
-            WHERE id = calendar_sync_log.connection_id
+FOR SELECT
+USING (
+    EXISTS (
+        SELECT 1 FROM google_calendar_connections
+        WHERE
+            google_calendar_connections.id = calendar_sync_log.connection_id
             AND (
-                employee_id = auth.uid()
+                google_calendar_connections.employee_id = auth.uid()
                 OR EXISTS (
                     SELECT 1 FROM employees
-                    WHERE id = auth.uid()
-                    AND role IN ('admin', 'manager')
+                    WHERE
+                        id = auth.uid()
+                        AND role IN ('admin', 'manager')
                 )
             )
-        )
-    );
+    )
+);
 
 -- Policy: Service role can insert sync logs
 CREATE POLICY calendar_sync_log_service_policy ON calendar_sync_log
-    FOR INSERT
-    WITH CHECK (true);
+FOR INSERT
+WITH CHECK (true);
 
 -- Policy: Employees can view their event mappings
 CREATE POLICY calendar_event_mappings_employee_policy ON calendar_event_mappings
-    FOR ALL
-    USING (
-        EXISTS (
-            SELECT 1 FROM google_calendar_connections
-            WHERE id = calendar_event_mappings.connection_id
+FOR ALL
+USING (
+    EXISTS (
+        SELECT 1 FROM google_calendar_connections
+        WHERE
+            google_calendar_connections.id
+            = calendar_event_mappings.connection_id
             AND (
-                employee_id = auth.uid()
+                google_calendar_connections.employee_id = auth.uid()
                 OR EXISTS (
                     SELECT 1 FROM employees
-                    WHERE id = auth.uid()
-                    AND role IN ('admin', 'manager')
+                    WHERE
+                        id = auth.uid()
+                        AND role IN ('admin', 'manager')
                 )
             )
-        )
-    );
+    )
+);
 
 -- Grant permissions
-GRANT SELECT, INSERT, UPDATE, DELETE ON google_calendar_connections TO authenticated;
+GRANT SELECT,
+INSERT,
+UPDATE,
+DELETE ON google_calendar_connections TO authenticated;
 GRANT SELECT ON calendar_sync_log TO authenticated;
 GRANT INSERT ON calendar_sync_log TO service_role;
-GRANT SELECT, INSERT, UPDATE, DELETE ON calendar_event_mappings TO authenticated;
+GRANT SELECT,
+INSERT,
+UPDATE,
+DELETE ON calendar_event_mappings TO authenticated;
 
 -- Function permissions
 GRANT EXECUTE ON FUNCTION get_connections_needing_refresh TO service_role;
 GRANT EXECUTE ON FUNCTION get_connections_needing_sync TO service_role;
-GRANT EXECUTE ON FUNCTION get_bookings_needing_sync TO authenticated, service_role;
+GRANT EXECUTE ON FUNCTION get_bookings_needing_sync TO authenticated,
+service_role;
 GRANT EXECUTE ON FUNCTION record_sync_attempt TO authenticated, service_role;
 
 -- Comments

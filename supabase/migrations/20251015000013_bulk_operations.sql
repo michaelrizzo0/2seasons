@@ -8,32 +8,32 @@
 -- =====================================================
 
 CREATE TYPE bulk_operation_type AS ENUM (
-  'email',
-  'tag',
-  'export',
-  'update'
+    'email',
+    'tag',
+    'export',
+    'update'
 );
 
 CREATE TYPE bulk_operation_status AS ENUM (
-  'pending',
-  'processing',
-  'completed',
-  'failed',
-  'cancelled'
+    'pending',
+    'processing',
+    'completed',
+    'failed',
+    'cancelled'
 );
 
 CREATE TYPE bulk_item_status AS ENUM (
-  'pending',
-  'processing',
-  'success',
-  'failed',
-  'skipped'
+    'pending',
+    'processing',
+    'success',
+    'failed',
+    'skipped'
 );
 
 CREATE TYPE bulk_export_format AS ENUM (
-  'csv',
-  'json',
-  'xlsx'
+    'csv',
+    'json',
+    'xlsx'
 );
 
 -- =====================================================
@@ -42,72 +42,81 @@ CREATE TYPE bulk_export_format AS ENUM (
 -- =====================================================
 
 CREATE TABLE bulk_operations (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
-  -- Operation Details
-  type bulk_operation_type NOT NULL,
-  status bulk_operation_status DEFAULT 'pending',
+    -- Operation Details
+    type BULK_OPERATION_TYPE NOT NULL,
+    status BULK_OPERATION_STATUS DEFAULT 'pending',
 
-  -- User Information
-  employee_id UUID NOT NULL REFERENCES employees(id) ON DELETE RESTRICT,
-  employee_name VARCHAR(255) NOT NULL,
+    -- User Information
+    employee_id UUID NOT NULL REFERENCES employees (id) ON DELETE RESTRICT,
+    employee_name VARCHAR(255) NOT NULL,
 
-  -- Operation Configuration
-  operation_config JSONB NOT NULL DEFAULT '{}'::jsonb,
-  -- For email: {template_id, subject, body, variables}
-  -- For tag: {action: 'add' | 'remove', tags: string[]}
-  -- For export: {format: 'csv' | 'json' | 'xlsx', entity_type: 'customers' | 'bookings' | 'invoices', filters: {}}
-  -- For update: {fields: {field: value}, validation_rules: {}}
+    -- Operation Configuration
+    operation_config JSONB NOT NULL DEFAULT '{}'::JSONB,
+    -- For email: {template_id, subject, body, variables}
+    -- For tag: {action: 'add' | 'remove', tags: string[]}
+    -- For export: {format: 'csv' | 'json' | 'xlsx', entity_type: 'customers' | 'bookings' | 'invoices', filters: {}}
+    -- For update: {fields: {field: value}, validation_rules: {}}
 
-  -- Target Items
-  target_entity_type VARCHAR(50) NOT NULL, -- 'customers', 'bookings', 'invoices'
-  target_ids UUID[] NOT NULL DEFAULT '{}',
-  total_items INTEGER GENERATED ALWAYS AS (array_length(target_ids, 1)) STORED,
+    -- Target Items
+    -- 'customers', 'bookings', 'invoices'
+    target_entity_type VARCHAR(50) NOT NULL,
+    target_ids UUID [] NOT NULL DEFAULT '{}',
+    total_items INTEGER GENERATED ALWAYS AS (
+        array_length(target_ids, 1)
+    ) STORED,
 
-  -- Progress Tracking
-  items_processed INTEGER DEFAULT 0,
-  items_succeeded INTEGER DEFAULT 0,
-  items_failed INTEGER DEFAULT 0,
-  items_skipped INTEGER DEFAULT 0,
-  progress_percentage INTEGER GENERATED ALWAYS AS (
-    CASE
-      WHEN array_length(target_ids, 1) > 0
-      THEN ROUND((items_processed::NUMERIC / array_length(target_ids, 1)) * 100)
-      ELSE 0
-    END
-  ) STORED,
+    -- Progress Tracking
+    items_processed INTEGER DEFAULT 0,
+    items_succeeded INTEGER DEFAULT 0,
+    items_failed INTEGER DEFAULT 0,
+    items_skipped INTEGER DEFAULT 0,
+    progress_percentage INTEGER GENERATED ALWAYS AS (
+        CASE
+            WHEN array_length(target_ids, 1) > 0
+                THEN
+                    round(
+                        (items_processed::NUMERIC / array_length(target_ids, 1))
+                        * 100
+                    )
+            ELSE 0
+        END
+    ) STORED,
 
-  -- Results
-  result_file_url TEXT, -- For exports, URL to download file
-  result_summary JSONB DEFAULT '{}'::jsonb,
-  error_message TEXT,
+    -- Results
+    result_file_url TEXT, -- For exports, URL to download file
+    result_summary JSONB DEFAULT '{}'::JSONB,
+    error_message TEXT,
 
-  -- Timing
-  started_at TIMESTAMPTZ,
-  completed_at TIMESTAMPTZ,
-  estimated_completion_at TIMESTAMPTZ,
+    -- Timing
+    started_at TIMESTAMPTZ,
+    completed_at TIMESTAMPTZ,
+    estimated_completion_at TIMESTAMPTZ,
 
-  -- System fields
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW(),
+    -- System fields
+    created_at TIMESTAMPTZ DEFAULT now(),
+    updated_at TIMESTAMPTZ DEFAULT now(),
 
-  -- Constraints
-  CONSTRAINT valid_total_items CHECK (array_length(target_ids, 1) > 0),
-  CONSTRAINT valid_progress_counts CHECK (
-    items_processed >= 0 AND
-    items_succeeded >= 0 AND
-    items_failed >= 0 AND
-    items_skipped >= 0 AND
-    items_processed = items_succeeded + items_failed + items_skipped
-  )
+    -- Constraints
+    CONSTRAINT valid_total_items CHECK (array_length(target_ids, 1) > 0),
+    CONSTRAINT valid_progress_counts CHECK (
+        items_processed >= 0
+        AND items_succeeded >= 0
+        AND items_failed >= 0
+        AND items_skipped >= 0
+        AND items_processed = items_succeeded + items_failed + items_skipped
+    )
 );
 
 -- Indexes
-CREATE INDEX idx_bulk_operations_employee ON bulk_operations(employee_id);
-CREATE INDEX idx_bulk_operations_status ON bulk_operations(status);
-CREATE INDEX idx_bulk_operations_type ON bulk_operations(type);
-CREATE INDEX idx_bulk_operations_created ON bulk_operations(created_at DESC);
-CREATE INDEX idx_bulk_operations_target_entity ON bulk_operations(target_entity_type);
+CREATE INDEX idx_bulk_operations_employee ON bulk_operations (employee_id);
+CREATE INDEX idx_bulk_operations_status ON bulk_operations (status);
+CREATE INDEX idx_bulk_operations_type ON bulk_operations (type);
+CREATE INDEX idx_bulk_operations_created ON bulk_operations (created_at DESC);
+CREATE INDEX idx_bulk_operations_target_entity ON bulk_operations (
+    target_entity_type
+);
 
 -- =====================================================
 -- TABLE: bulk_operation_items
@@ -115,45 +124,56 @@ CREATE INDEX idx_bulk_operations_target_entity ON bulk_operations(target_entity_
 -- =====================================================
 
 CREATE TABLE bulk_operation_items (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
-  -- Relationship
-  bulk_operation_id UUID NOT NULL REFERENCES bulk_operations(id) ON DELETE CASCADE,
+    -- Relationship
+    bulk_operation_id UUID NOT NULL REFERENCES bulk_operations (
+        id
+    ) ON DELETE CASCADE,
 
-  -- Item Details
-  target_id UUID NOT NULL,
-  target_entity_type VARCHAR(50) NOT NULL,
-  item_data JSONB DEFAULT '{}'::jsonb, -- Store relevant item data for reference
+    -- Item Details
+    target_id UUID NOT NULL,
+    target_entity_type VARCHAR(50) NOT NULL,
+    -- Store relevant item data for reference
+    item_data JSONB DEFAULT '{}'::JSONB,
 
-  -- Status
-  status bulk_item_status DEFAULT 'pending',
+    -- Status
+    status BULK_ITEM_STATUS DEFAULT 'pending',
 
-  -- Processing
-  processing_order INTEGER NOT NULL,
-  started_at TIMESTAMPTZ,
-  completed_at TIMESTAMPTZ,
-  processing_time_ms INTEGER, -- Time taken to process this item
+    -- Processing
+    processing_order INTEGER NOT NULL,
+    started_at TIMESTAMPTZ,
+    completed_at TIMESTAMPTZ,
+    processing_time_ms INTEGER, -- Time taken to process this item
 
-  -- Results
-  success BOOLEAN,
-  result_data JSONB DEFAULT '{}'::jsonb,
-  error_message TEXT,
-  retry_count INTEGER DEFAULT 0,
-  max_retries INTEGER DEFAULT 3,
+    -- Results
+    success BOOLEAN,
+    result_data JSONB DEFAULT '{}'::JSONB,
+    error_message TEXT,
+    retry_count INTEGER DEFAULT 0,
+    max_retries INTEGER DEFAULT 3,
 
-  -- System fields
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW(),
+    -- System fields
+    created_at TIMESTAMPTZ DEFAULT now(),
+    updated_at TIMESTAMPTZ DEFAULT now(),
 
-  -- Constraints
-  CONSTRAINT valid_retry_count CHECK (retry_count >= 0 AND retry_count <= max_retries)
+    -- Constraints
+    CONSTRAINT valid_retry_count CHECK (
+        retry_count >= 0 AND retry_count <= max_retries
+    )
 );
 
 -- Indexes
-CREATE INDEX idx_bulk_items_operation ON bulk_operation_items(bulk_operation_id);
-CREATE INDEX idx_bulk_items_target ON bulk_operation_items(target_id, target_entity_type);
-CREATE INDEX idx_bulk_items_status ON bulk_operation_items(status);
-CREATE INDEX idx_bulk_items_order ON bulk_operation_items(bulk_operation_id, processing_order);
+CREATE INDEX idx_bulk_items_operation ON bulk_operation_items (
+    bulk_operation_id
+);
+CREATE INDEX idx_bulk_items_target ON bulk_operation_items (
+    target_id, target_entity_type
+);
+CREATE INDEX idx_bulk_items_status ON bulk_operation_items (status);
+CREATE INDEX idx_bulk_items_order ON bulk_operation_items (
+    bulk_operation_id, processing_order
+);
 
 -- =====================================================
 -- TABLE: bulk_operation_results
@@ -161,34 +181,43 @@ CREATE INDEX idx_bulk_items_order ON bulk_operation_items(bulk_operation_id, pro
 -- =====================================================
 
 CREATE TABLE bulk_operation_results (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
-  -- Relationship
-  bulk_operation_id UUID NOT NULL REFERENCES bulk_operations(id) ON DELETE CASCADE,
-  bulk_operation_item_id UUID NOT NULL REFERENCES bulk_operation_items(id) ON DELETE CASCADE,
+    -- Relationship
+    bulk_operation_id UUID NOT NULL REFERENCES bulk_operations (
+        id
+    ) ON DELETE CASCADE,
+    bulk_operation_item_id UUID NOT NULL REFERENCES bulk_operation_items (
+        id
+    ) ON DELETE CASCADE,
 
-  -- Result Details
-  success BOOLEAN NOT NULL,
-  action_taken VARCHAR(100), -- 'email_sent', 'tag_added', 'record_exported', 'field_updated'
+    -- Result Details
+    success BOOLEAN NOT NULL,
+    -- 'email_sent', 'tag_added', 'record_exported', 'field_updated'
+    action_taken VARCHAR(100),
 
-  -- Data
-  result_data JSONB DEFAULT '{}'::jsonb,
-  error_code VARCHAR(50),
-  error_message TEXT,
-  error_details JSONB DEFAULT '{}'::jsonb,
+    -- Data
+    result_data JSONB DEFAULT '{}'::JSONB,
+    error_code VARCHAR(50),
+    error_message TEXT,
+    error_details JSONB DEFAULT '{}'::JSONB,
 
-  -- Metadata
-  processing_time_ms INTEGER,
-  retry_attempt INTEGER DEFAULT 0,
+    -- Metadata
+    processing_time_ms INTEGER,
+    retry_attempt INTEGER DEFAULT 0,
 
-  -- System fields
-  created_at TIMESTAMPTZ DEFAULT NOW()
+    -- System fields
+    created_at TIMESTAMPTZ DEFAULT now()
 );
 
 -- Indexes
-CREATE INDEX idx_bulk_results_operation ON bulk_operation_results(bulk_operation_id);
-CREATE INDEX idx_bulk_results_item ON bulk_operation_results(bulk_operation_item_id);
-CREATE INDEX idx_bulk_results_success ON bulk_operation_results(success);
+CREATE INDEX idx_bulk_results_operation ON bulk_operation_results (
+    bulk_operation_id
+);
+CREATE INDEX idx_bulk_results_item ON bulk_operation_results (
+    bulk_operation_item_id
+);
+CREATE INDEX idx_bulk_results_success ON bulk_operation_results (success);
 
 -- =====================================================
 -- TRIGGERS
@@ -196,14 +225,14 @@ CREATE INDEX idx_bulk_results_success ON bulk_operation_results(success);
 
 -- Update updated_at timestamp
 CREATE TRIGGER trigger_bulk_operations_updated_at
-  BEFORE UPDATE ON bulk_operations
-  FOR EACH ROW
-  EXECUTE FUNCTION update_updated_at_column();
+BEFORE UPDATE ON bulk_operations
+FOR EACH ROW
+EXECUTE FUNCTION update_updated_at_column();
 
 CREATE TRIGGER trigger_bulk_operation_items_updated_at
-  BEFORE UPDATE ON bulk_operation_items
-  FOR EACH ROW
-  EXECUTE FUNCTION update_updated_at_column();
+BEFORE UPDATE ON bulk_operation_items
+FOR EACH ROW
+EXECUTE FUNCTION update_updated_at_column();
 
 -- =====================================================
 -- FUNCTIONS
@@ -266,13 +295,13 @@ $$ LANGUAGE plpgsql;
 
 -- Trigger to update progress when item status changes
 CREATE TRIGGER trigger_update_bulk_progress
-  AFTER INSERT OR UPDATE OF status ON bulk_operation_items
-  FOR EACH ROW
-  EXECUTE FUNCTION update_bulk_operation_progress();
+AFTER INSERT OR UPDATE OF status ON bulk_operation_items
+FOR EACH ROW
+EXECUTE FUNCTION update_bulk_operation_progress();
 
 -- Function to start a bulk operation
 CREATE OR REPLACE FUNCTION start_bulk_operation(
-  p_operation_id UUID
+    p_operation_id UUID
 )
 RETURNS VOID AS $$
 BEGIN
@@ -289,7 +318,7 @@ $$ LANGUAGE plpgsql;
 
 -- Function to cancel a bulk operation
 CREATE OR REPLACE FUNCTION cancel_bulk_operation(
-  p_operation_id UUID
+    p_operation_id UUID
 )
 RETURNS VOID AS $$
 BEGIN
@@ -312,7 +341,7 @@ $$ LANGUAGE plpgsql;
 
 -- Function to retry failed items
 CREATE OR REPLACE FUNCTION retry_failed_items(
-  p_operation_id UUID
+    p_operation_id UUID
 )
 RETURNS INTEGER AS $$
 DECLARE
@@ -346,16 +375,16 @@ $$ LANGUAGE plpgsql;
 
 -- Function to get bulk operation statistics
 CREATE OR REPLACE FUNCTION get_bulk_operation_stats(
-  p_employee_id UUID DEFAULT NULL,
-  p_days INTEGER DEFAULT 30
+    p_employee_id UUID DEFAULT NULL,
+    p_days INTEGER DEFAULT 30
 )
 RETURNS TABLE (
-  total_operations INTEGER,
-  completed_operations INTEGER,
-  failed_operations INTEGER,
-  total_items_processed INTEGER,
-  success_rate NUMERIC,
-  avg_processing_time_seconds NUMERIC
+    total_operations INTEGER,
+    completed_operations INTEGER,
+    failed_operations INTEGER,
+    total_items_processed INTEGER,
+    success_rate NUMERIC,
+    avg_processing_time_seconds NUMERIC
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -388,81 +417,81 @@ ALTER TABLE bulk_operation_results ENABLE ROW LEVEL SECURITY;
 
 -- Bulk Operations Policies
 CREATE POLICY "Employees can view their own bulk operations"
-  ON bulk_operations FOR SELECT
-  USING (
+ON bulk_operations FOR SELECT
+USING (
     employee_id IN (
-      SELECT id FROM employees
-      WHERE auth_user_id = auth.uid()
+        SELECT id FROM employees
+        WHERE auth_user_id = auth.uid()
     )
-  );
+);
 
 CREATE POLICY "Employees can create bulk operations"
-  ON bulk_operations FOR INSERT
-  WITH CHECK (
+ON bulk_operations FOR INSERT
+WITH CHECK (
     employee_id IN (
-      SELECT id FROM employees
-      WHERE auth_user_id = auth.uid()
+        SELECT id FROM employees
+        WHERE auth_user_id = auth.uid()
     )
-  );
+);
 
 CREATE POLICY "Employees can update their own bulk operations"
-  ON bulk_operations FOR UPDATE
-  USING (
+ON bulk_operations FOR UPDATE
+USING (
     employee_id IN (
-      SELECT id FROM employees
-      WHERE auth_user_id = auth.uid()
+        SELECT id FROM employees
+        WHERE auth_user_id = auth.uid()
     )
-  );
+);
 
 -- Bulk Operation Items Policies
 CREATE POLICY "Employees can view items for their bulk operations"
-  ON bulk_operation_items FOR SELECT
-  USING (
+ON bulk_operation_items FOR SELECT
+USING (
     bulk_operation_id IN (
-      SELECT id FROM bulk_operations
-      WHERE employee_id IN (
-        SELECT id FROM employees
-        WHERE auth_user_id = auth.uid()
-      )
+        SELECT id FROM bulk_operations
+        WHERE employee_id IN (
+            SELECT id FROM employees
+            WHERE auth_user_id = auth.uid()
+        )
     )
-  );
+);
 
 CREATE POLICY "Employees can manage items for their bulk operations"
-  ON bulk_operation_items FOR ALL
-  USING (
+ON bulk_operation_items FOR ALL
+USING (
     bulk_operation_id IN (
-      SELECT id FROM bulk_operations
-      WHERE employee_id IN (
-        SELECT id FROM employees
-        WHERE auth_user_id = auth.uid()
-      )
+        SELECT id FROM bulk_operations
+        WHERE employee_id IN (
+            SELECT id FROM employees
+            WHERE auth_user_id = auth.uid()
+        )
     )
-  );
+);
 
 -- Bulk Operation Results Policies
 CREATE POLICY "Employees can view results for their bulk operations"
-  ON bulk_operation_results FOR SELECT
-  USING (
+ON bulk_operation_results FOR SELECT
+USING (
     bulk_operation_id IN (
-      SELECT id FROM bulk_operations
-      WHERE employee_id IN (
-        SELECT id FROM employees
-        WHERE auth_user_id = auth.uid()
-      )
+        SELECT id FROM bulk_operations
+        WHERE employee_id IN (
+            SELECT id FROM employees
+            WHERE auth_user_id = auth.uid()
+        )
     )
-  );
+);
 
 CREATE POLICY "Employees can create results for their bulk operations"
-  ON bulk_operation_results FOR INSERT
-  WITH CHECK (
+ON bulk_operation_results FOR INSERT
+WITH CHECK (
     bulk_operation_id IN (
-      SELECT id FROM bulk_operations
-      WHERE employee_id IN (
-        SELECT id FROM employees
-        WHERE auth_user_id = auth.uid()
-      )
+        SELECT id FROM bulk_operations
+        WHERE employee_id IN (
+            SELECT id FROM employees
+            WHERE auth_user_id = auth.uid()
+        )
     )
-  );
+);
 
 -- =====================================================
 -- COMMENTS FOR DOCUMENTATION

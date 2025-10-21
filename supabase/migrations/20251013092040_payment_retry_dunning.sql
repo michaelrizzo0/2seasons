@@ -11,9 +11,11 @@
 -- =====================================================
 CREATE TABLE IF NOT EXISTS payment_retries (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    payment_transaction_id UUID NOT NULL REFERENCES payment_transactions(id) ON DELETE CASCADE,
-    invoice_id UUID REFERENCES invoices(id) ON DELETE CASCADE,
-    customer_id UUID NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+    payment_transaction_id UUID NOT NULL REFERENCES payment_transactions (
+        id
+    ) ON DELETE CASCADE,
+    invoice_id UUID REFERENCES invoices (id) ON DELETE CASCADE,
+    customer_id UUID NOT NULL REFERENCES customers (id) ON DELETE CASCADE,
 
     -- Retry tracking
     attempt_number INTEGER NOT NULL DEFAULT 1 CHECK (attempt_number > 0),
@@ -29,7 +31,9 @@ CREATE TABLE IF NOT EXISTS payment_retries (
 
     -- Status
     status VARCHAR(20) NOT NULL DEFAULT 'pending'
-        CHECK (status IN ('pending', 'retrying', 'succeeded', 'failed', 'abandoned')),
+    CHECK (
+        status IN ('pending', 'retrying', 'succeeded', 'failed', 'abandoned')
+    ),
     abandoned_reason TEXT,
     succeeded_at TIMESTAMPTZ,
 
@@ -40,26 +44,28 @@ CREATE TABLE IF NOT EXISTS payment_retries (
 
     -- Retry strategy
     retry_strategy VARCHAR(30) DEFAULT 'exponential_backoff'
-        CHECK (retry_strategy IN ('immediate', 'linear', 'exponential_backoff')),
+    CHECK (retry_strategy IN ('immediate', 'linear', 'exponential_backoff')),
 
     -- Metadata
     metadata JSONB DEFAULT '{}',
     notes TEXT,
 
     -- Audit fields
-    created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
-    updated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
-    created_by UUID REFERENCES employees(id),
-    updated_by UUID REFERENCES employees(id)
+    created_at TIMESTAMPTZ DEFAULT now() NOT NULL,
+    updated_at TIMESTAMPTZ DEFAULT now() NOT NULL,
+    created_by UUID REFERENCES employees (id),
+    updated_by UUID REFERENCES employees (id)
 );
 
 -- Indexes for payment_retries
-CREATE INDEX idx_payment_retries_next_retry ON payment_retries(next_retry_at)
-    WHERE status IN ('pending', 'retrying');
-CREATE INDEX idx_payment_retries_payment_transaction ON payment_retries(payment_transaction_id);
-CREATE INDEX idx_payment_retries_customer ON payment_retries(customer_id);
-CREATE INDEX idx_payment_retries_status ON payment_retries(status);
-CREATE INDEX idx_payment_retries_invoice ON payment_retries(invoice_id);
+CREATE INDEX idx_payment_retries_next_retry ON payment_retries (next_retry_at)
+WHERE status IN ('pending', 'retrying');
+CREATE INDEX idx_payment_retries_payment_transaction ON payment_retries (
+    payment_transaction_id
+);
+CREATE INDEX idx_payment_retries_customer ON payment_retries (customer_id);
+CREATE INDEX idx_payment_retries_status ON payment_retries (status);
+CREATE INDEX idx_payment_retries_invoice ON payment_retries (invoice_id);
 
 -- =====================================================
 -- DUNNING EMAILS TABLE
@@ -67,10 +73,10 @@ CREATE INDEX idx_payment_retries_invoice ON payment_retries(invoice_id);
 -- =====================================================
 CREATE TABLE IF NOT EXISTS dunning_emails (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    customer_id UUID NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
-    invoice_id UUID REFERENCES invoices(id) ON DELETE SET NULL,
-    payment_retry_id UUID REFERENCES payment_retries(id) ON DELETE SET NULL,
-    dunning_history_id UUID REFERENCES dunning_history(id) ON DELETE SET NULL,
+    customer_id UUID NOT NULL REFERENCES customers (id) ON DELETE CASCADE,
+    invoice_id UUID REFERENCES invoices (id) ON DELETE SET NULL,
+    payment_retry_id UUID REFERENCES payment_retries (id) ON DELETE SET NULL,
+    dunning_history_id UUID REFERENCES dunning_history (id) ON DELETE SET NULL,
 
     -- Email details
     sequence_step INTEGER NOT NULL CHECK (sequence_step > 0),
@@ -86,7 +92,7 @@ CREATE TABLE IF NOT EXISTS dunning_emails (
     -- Email delivery
     to_email TEXT NOT NULL,
     subject TEXT NOT NULL,
-    sent_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+    sent_at TIMESTAMPTZ DEFAULT now() NOT NULL,
 
     -- Engagement tracking
     opened_at TIMESTAMPTZ,
@@ -102,15 +108,19 @@ CREATE TABLE IF NOT EXISTS dunning_emails (
     metadata JSONB DEFAULT '{}',
 
     -- Audit
-    created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
+    created_at TIMESTAMPTZ DEFAULT now() NOT NULL
 );
 
 -- Indexes for dunning_emails
-CREATE INDEX idx_dunning_emails_customer ON dunning_emails(customer_id);
-CREATE INDEX idx_dunning_emails_payment_retry ON dunning_emails(payment_retry_id);
-CREATE INDEX idx_dunning_emails_dunning_history ON dunning_emails(dunning_history_id);
-CREATE INDEX idx_dunning_emails_sent_at ON dunning_emails(sent_at);
-CREATE INDEX idx_dunning_emails_email_type ON dunning_emails(email_type);
+CREATE INDEX idx_dunning_emails_customer ON dunning_emails (customer_id);
+CREATE INDEX idx_dunning_emails_payment_retry ON dunning_emails (
+    payment_retry_id
+);
+CREATE INDEX idx_dunning_emails_dunning_history ON dunning_emails (
+    dunning_history_id
+);
+CREATE INDEX idx_dunning_emails_sent_at ON dunning_emails (sent_at);
+CREATE INDEX idx_dunning_emails_email_type ON dunning_emails (email_type);
 
 -- =====================================================
 -- SUBSCRIPTIONS TABLE
@@ -118,7 +128,7 @@ CREATE INDEX idx_dunning_emails_email_type ON dunning_emails(email_type);
 -- =====================================================
 CREATE TABLE IF NOT EXISTS subscriptions (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-    customer_id UUID NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
+    customer_id UUID NOT NULL REFERENCES customers (id) ON DELETE CASCADE,
 
     -- Stripe integration
     stripe_subscription_id TEXT UNIQUE,
@@ -138,7 +148,11 @@ CREATE TABLE IF NOT EXISTS subscriptions (
 
     -- Status
     status VARCHAR(20) NOT NULL DEFAULT 'active'
-        CHECK (status IN ('active', 'canceled', 'past_due', 'unpaid', 'incomplete', 'trialing')),
+    CHECK (
+        status IN (
+            'active', 'canceled', 'past_due', 'unpaid', 'incomplete', 'trialing'
+        )
+    ),
 
     -- Billing periods
     current_period_start TIMESTAMPTZ NOT NULL,
@@ -156,11 +170,11 @@ CREATE TABLE IF NOT EXISTS subscriptions (
 
     -- Collection method
     collection_method VARCHAR(20) DEFAULT 'charge_automatically'
-        CHECK (collection_method IN ('charge_automatically', 'send_invoice')),
+    CHECK (collection_method IN ('charge_automatically', 'send_invoice')),
 
     -- Payment tracking
-    latest_invoice_id UUID REFERENCES invoices(id),
-    payment_method_id UUID REFERENCES payment_methods(id),
+    latest_invoice_id UUID REFERENCES invoices (id),
+    payment_method_id UUID REFERENCES payment_methods (id),
 
     -- Features/benefits (JSONB for flexibility)
     features JSONB DEFAULT '[]',
@@ -171,10 +185,10 @@ CREATE TABLE IF NOT EXISTS subscriptions (
     notes TEXT,
 
     -- Audit
-    created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
-    updated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
-    created_by UUID REFERENCES employees(id),
-    updated_by UUID REFERENCES employees(id),
+    created_at TIMESTAMPTZ DEFAULT now() NOT NULL,
+    updated_at TIMESTAMPTZ DEFAULT now() NOT NULL,
+    created_by UUID REFERENCES employees (id),
+    updated_by UUID REFERENCES employees (id),
 
     -- Ensure valid periods
     CONSTRAINT valid_period CHECK (current_period_end > current_period_start),
@@ -182,14 +196,16 @@ CREATE TABLE IF NOT EXISTS subscriptions (
 );
 
 -- Indexes for subscriptions
-CREATE INDEX idx_subscriptions_customer ON subscriptions(customer_id);
-CREATE INDEX idx_subscriptions_stripe_subscription ON subscriptions(stripe_subscription_id);
-CREATE INDEX idx_subscriptions_status ON subscriptions(status);
-CREATE INDEX idx_subscriptions_plan ON subscriptions(plan_id);
-CREATE INDEX idx_subscriptions_active ON subscriptions(customer_id, status)
-    WHERE status = 'active';
-CREATE INDEX idx_subscriptions_period_end ON subscriptions(current_period_end)
-    WHERE status = 'active';
+CREATE INDEX idx_subscriptions_customer ON subscriptions (customer_id);
+CREATE INDEX idx_subscriptions_stripe_subscription ON subscriptions (
+    stripe_subscription_id
+);
+CREATE INDEX idx_subscriptions_status ON subscriptions (status);
+CREATE INDEX idx_subscriptions_plan ON subscriptions (plan_id);
+CREATE INDEX idx_subscriptions_active ON subscriptions (customer_id, status)
+WHERE status = 'active';
+CREATE INDEX idx_subscriptions_period_end ON subscriptions (current_period_end)
+WHERE status = 'active';
 
 -- =====================================================
 -- HELPER FUNCTIONS
@@ -232,12 +248,14 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Function: Get customer subscription benefits
-CREATE OR REPLACE FUNCTION get_customer_subscription_benefits(customer_uuid UUID)
+CREATE OR REPLACE FUNCTION get_customer_subscription_benefits(
+    customer_uuid UUID
+)
 RETURNS TABLE (
     has_active_subscription BOOLEAN,
     plan_id VARCHAR(50),
     plan_name TEXT,
-    discount_rate DECIMAL(5,2),
+    discount_rate DECIMAL(5, 2),
     priority_scheduling BOOLEAN,
     emergency_service BOOLEAN,
     free_tune_ups INTEGER,
@@ -282,8 +300,8 @@ RETURNS TABLE (
     total_failed_payments INTEGER,
     total_recovered_payments INTEGER,
     total_abandoned_payments INTEGER,
-    recovery_rate DECIMAL(5,2),
-    avg_recovery_time_hours DECIMAL(10,2),
+    recovery_rate DECIMAL(5, 2),
+    avg_recovery_time_hours DECIMAL(10, 2),
     last_failed_payment TIMESTAMPTZ
 ) AS $$
 BEGIN
@@ -318,9 +336,9 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trigger_update_payment_retries_timestamp
-    BEFORE UPDATE ON payment_retries
-    FOR EACH ROW
-    EXECUTE FUNCTION update_payment_retries_timestamp();
+BEFORE UPDATE ON payment_retries
+FOR EACH ROW
+EXECUTE FUNCTION update_payment_retries_timestamp();
 
 -- Trigger: Update subscriptions timestamp
 CREATE OR REPLACE FUNCTION update_subscriptions_timestamp()
@@ -332,9 +350,9 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trigger_update_subscriptions_timestamp
-    BEFORE UPDATE ON subscriptions
-    FOR EACH ROW
-    EXECUTE FUNCTION update_subscriptions_timestamp();
+BEFORE UPDATE ON subscriptions
+FOR EACH ROW
+EXECUTE FUNCTION update_subscriptions_timestamp();
 
 -- Trigger: Auto-schedule next retry on payment_retries insert
 CREATE OR REPLACE FUNCTION auto_schedule_payment_retry()
@@ -348,9 +366,9 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trigger_auto_schedule_payment_retry
-    BEFORE INSERT ON payment_retries
-    FOR EACH ROW
-    EXECUTE FUNCTION auto_schedule_payment_retry();
+BEFORE INSERT ON payment_retries
+FOR EACH ROW
+EXECUTE FUNCTION auto_schedule_payment_retry();
 
 -- =====================================================
 -- ROW LEVEL SECURITY (RLS)
@@ -363,80 +381,84 @@ ALTER TABLE subscriptions ENABLE ROW LEVEL SECURITY;
 
 -- Payment Retries Policies
 CREATE POLICY "Employees can view all payment retries"
-    ON payment_retries FOR SELECT
-    TO authenticated
-    USING (
-        EXISTS (
-            SELECT 1 FROM employees
-            WHERE employees.user_id = auth.uid()
-        )
-    );
+ON payment_retries FOR SELECT
+TO authenticated
+USING (
+    EXISTS (
+        SELECT 1 FROM employees
+        WHERE employees.user_id = auth.uid()
+    )
+);
 
 CREATE POLICY "Employees can manage payment retries"
-    ON payment_retries FOR ALL
-    TO authenticated
-    USING (
-        EXISTS (
-            SELECT 1 FROM employees
-            WHERE employees.user_id = auth.uid()
+ON payment_retries FOR ALL
+TO authenticated
+USING (
+    EXISTS (
+        SELECT 1 FROM employees
+        WHERE
+            employees.user_id = auth.uid()
             AND employees.role IN ('admin', 'office_manager', 'dispatcher')
-        )
-    );
+    )
+);
 
 -- Dunning Emails Policies
 CREATE POLICY "Employees can view dunning emails"
-    ON dunning_emails FOR SELECT
-    TO authenticated
-    USING (
-        EXISTS (
-            SELECT 1 FROM employees
-            WHERE employees.user_id = auth.uid()
-        )
-    );
+ON dunning_emails FOR SELECT
+TO authenticated
+USING (
+    EXISTS (
+        SELECT 1 FROM employees
+        WHERE employees.user_id = auth.uid()
+    )
+);
 
 CREATE POLICY "Employees can manage dunning emails"
-    ON dunning_emails FOR ALL
-    TO authenticated
-    USING (
-        EXISTS (
-            SELECT 1 FROM employees
-            WHERE employees.user_id = auth.uid()
+ON dunning_emails FOR ALL
+TO authenticated
+USING (
+    EXISTS (
+        SELECT 1 FROM employees
+        WHERE
+            employees.user_id = auth.uid()
             AND employees.role IN ('admin', 'office_manager', 'dispatcher')
-        )
-    );
+    )
+);
 
 -- Subscriptions Policies
 CREATE POLICY "Employees can view all subscriptions"
-    ON subscriptions FOR SELECT
-    TO authenticated
-    USING (
-        EXISTS (
-            SELECT 1 FROM employees
-            WHERE employees.user_id = auth.uid()
-        )
-    );
+ON subscriptions FOR SELECT
+TO authenticated
+USING (
+    EXISTS (
+        SELECT 1 FROM employees
+        WHERE employees.user_id = auth.uid()
+    )
+);
 
 CREATE POLICY "Customers can view their subscriptions"
-    ON subscriptions FOR SELECT
-    TO authenticated
-    USING (
-        EXISTS (
-            SELECT 1 FROM customers
-            WHERE customers.id = subscriptions.customer_id
+ON subscriptions FOR SELECT
+TO authenticated
+USING (
+    EXISTS (
+        SELECT 1 FROM customers
+        WHERE
+            customers.id = subscriptions.customer_id
             AND customers.user_id = auth.uid()
-        )
-    );
+    )
+);
 
 CREATE POLICY "Employees can manage subscriptions"
-    ON subscriptions FOR ALL
-    TO authenticated
-    USING (
-        EXISTS (
-            SELECT 1 FROM employees
-            WHERE employees.user_id = auth.uid()
+ON subscriptions FOR ALL
+TO authenticated
+USING (
+    EXISTS (
+        SELECT 1 FROM employees
+        WHERE
+            employees.user_id = auth.uid()
             AND employees.role IN ('admin', 'office_manager', 'dispatcher')
-        )
-    );
+    )
+);
 
 -- =====================================================
 -- COMMENTS

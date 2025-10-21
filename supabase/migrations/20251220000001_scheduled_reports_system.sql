@@ -5,99 +5,125 @@
 -- REPORT CONFIGURATIONS TABLE
 -- =====================================================
 CREATE TABLE IF NOT EXISTS report_configs (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
-  -- Report details
-  name TEXT NOT NULL,
-  description TEXT,
-  report_type TEXT NOT NULL CHECK (report_type IN (
-    'revenue', 'bookings', 'technician_performance', 'customer_satisfaction',
-    'payment_collection', 'equipment_sales', 'service_requests', 'cash_flow',
-    'aging_receivables', 'inventory', 'custom'
-  )),
+    -- Report details
+    name TEXT NOT NULL,
+    description TEXT,
+    report_type TEXT NOT NULL CHECK (report_type IN (
+        'revenue',
+        'bookings',
+        'technician_performance',
+        'customer_satisfaction',
+        'payment_collection',
+        'equipment_sales',
+        'service_requests',
+        'cash_flow',
+        'aging_receivables', 'inventory', 'custom'
+    )),
 
-  -- Schedule
-  frequency TEXT NOT NULL CHECK (frequency IN ('daily', 'weekly', 'monthly', 'quarterly')),
-  schedule_time TIME DEFAULT '08:00:00', -- Time of day to run
-  schedule_day_of_week INTEGER CHECK (schedule_day_of_week BETWEEN 0 AND 6), -- For weekly reports (0=Sunday)
-  schedule_day_of_month INTEGER CHECK (schedule_day_of_month BETWEEN 1 AND 31), -- For monthly reports
+    -- Schedule
+    frequency TEXT NOT NULL CHECK (
+        frequency IN ('daily', 'weekly', 'monthly', 'quarterly')
+    ),
+    schedule_time TIME DEFAULT '08:00:00', -- Time of day to run
+    -- For weekly reports (0=Sunday)
+    schedule_day_of_week INTEGER CHECK (schedule_day_of_week BETWEEN 0 AND 6),
+    -- For monthly reports
+    schedule_day_of_month INTEGER CHECK (
+        schedule_day_of_month BETWEEN 1 AND 31
+    ),
 
-  -- Format
-  format TEXT NOT NULL CHECK (format IN ('csv', 'pdf', 'xlsx', 'json')) DEFAULT 'csv',
+    -- Format
+    format TEXT NOT NULL CHECK (
+        format IN ('csv', 'pdf', 'xlsx', 'json')
+    ) DEFAULT 'csv',
 
-  -- Recipients
-  recipients TEXT[] NOT NULL DEFAULT '{}',
-  cc_recipients TEXT[] DEFAULT '{}',
+    -- Recipients
+    recipients TEXT [] NOT NULL DEFAULT '{}',
+    cc_recipients TEXT [] DEFAULT '{}',
 
-  -- Filters (JSONB for flexibility)
-  filters JSONB DEFAULT '{}',
-  columns TEXT[] DEFAULT '{}', -- Specific columns to include
-  sort_by TEXT,
-  sort_order TEXT CHECK (sort_order IN ('asc', 'desc')) DEFAULT 'desc',
+    -- Filters (JSONB for flexibility)
+    filters JSONB DEFAULT '{}',
+    columns TEXT [] DEFAULT '{}', -- Specific columns to include
+    sort_by TEXT,
+    sort_order TEXT CHECK (sort_order IN ('asc', 'desc')) DEFAULT 'desc',
 
-  -- Status
-  enabled BOOLEAN DEFAULT true,
-  last_run_at TIMESTAMPTZ,
-  next_run_at TIMESTAMPTZ,
-  last_status TEXT CHECK (last_status IN ('success', 'failed', 'pending')),
+    -- Status
+    enabled BOOLEAN DEFAULT true,
+    last_run_at TIMESTAMPTZ,
+    next_run_at TIMESTAMPTZ,
+    last_status TEXT CHECK (last_status IN ('success', 'failed', 'pending')),
 
-  -- Owner
-  created_by UUID NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
+    -- Owner
+    created_by UUID NOT NULL REFERENCES employees (id) ON DELETE CASCADE,
 
-  -- Metadata
-  metadata JSONB DEFAULT '{}',
+    -- Metadata
+    metadata JSONB DEFAULT '{}',
 
-  -- Audit
-  created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
-  updated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
+    -- Audit
+    created_at TIMESTAMPTZ DEFAULT now() NOT NULL,
+    updated_at TIMESTAMPTZ DEFAULT now() NOT NULL
 );
 
-CREATE INDEX idx_report_configs_enabled ON report_configs(enabled) WHERE enabled = true;
-CREATE INDEX idx_report_configs_next_run ON report_configs(next_run_at) WHERE enabled = true;
-CREATE INDEX idx_report_configs_type ON report_configs(report_type);
-CREATE INDEX idx_report_configs_frequency ON report_configs(frequency);
+CREATE INDEX idx_report_configs_enabled ON report_configs (
+    enabled
+) WHERE enabled
+= true;
+CREATE INDEX idx_report_configs_next_run ON report_configs (
+    next_run_at
+) WHERE enabled
+= true;
+CREATE INDEX idx_report_configs_type ON report_configs (report_type);
+CREATE INDEX idx_report_configs_frequency ON report_configs (frequency);
 
 -- =====================================================
 -- REPORT HISTORY TABLE
 -- =====================================================
 CREATE TABLE IF NOT EXISTS report_history (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
-  -- Report reference
-  report_config_id UUID REFERENCES report_configs(id) ON DELETE CASCADE,
-  report_type TEXT NOT NULL,
-  frequency TEXT NOT NULL,
-  format TEXT NOT NULL,
+    -- Report reference
+    report_config_id UUID REFERENCES report_configs (id) ON DELETE CASCADE,
+    report_type TEXT NOT NULL,
+    frequency TEXT NOT NULL,
+    format TEXT NOT NULL,
 
-  -- Execution details
-  generated_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
-  execution_time_ms INTEGER, -- Time taken to generate
-  file_size_bytes INTEGER,
-  file_path TEXT, -- S3 path or local path
+    -- Execution details
+    generated_at TIMESTAMPTZ DEFAULT now() NOT NULL,
+    execution_time_ms INTEGER, -- Time taken to generate
+    file_size_bytes INTEGER,
+    file_path TEXT, -- S3 path or local path
 
-  -- Status
-  status TEXT NOT NULL CHECK (status IN ('success', 'failed', 'partial')) DEFAULT 'success',
-  error_message TEXT,
+    -- Status
+    status TEXT NOT NULL CHECK (
+        status IN ('success', 'failed', 'partial')
+    ) DEFAULT 'success',
+    error_message TEXT,
 
-  -- Recipients
-  recipients TEXT[] NOT NULL DEFAULT '{}',
-  delivered_at TIMESTAMPTZ,
+    -- Recipients
+    recipients TEXT [] NOT NULL DEFAULT '{}',
+    delivered_at TIMESTAMPTZ,
 
-  -- Data stats
-  rows_exported INTEGER,
-  date_range_start DATE,
-  date_range_end DATE,
+    -- Data stats
+    rows_exported INTEGER,
+    date_range_start DATE,
+    date_range_end DATE,
 
-  -- Metadata
-  metadata JSONB DEFAULT '{}',
+    -- Metadata
+    metadata JSONB DEFAULT '{}',
 
-  created_at TIMESTAMPTZ DEFAULT NOW() NOT NULL
+    created_at TIMESTAMPTZ DEFAULT now() NOT NULL
 );
 
-CREATE INDEX idx_report_history_config_id ON report_history(report_config_id);
-CREATE INDEX idx_report_history_generated_at ON report_history(generated_at DESC);
-CREATE INDEX idx_report_history_status ON report_history(status);
-CREATE INDEX idx_report_history_type ON report_history(report_type, generated_at DESC);
+CREATE INDEX idx_report_history_config_id ON report_history (report_config_id);
+CREATE INDEX idx_report_history_generated_at ON report_history (
+    generated_at DESC
+);
+CREATE INDEX idx_report_history_status ON report_history (status);
+CREATE INDEX idx_report_history_type ON report_history (
+    report_type, generated_at DESC
+);
 
 -- =====================================================
 -- FUNCTIONS
@@ -105,11 +131,11 @@ CREATE INDEX idx_report_history_type ON report_history(report_type, generated_at
 
 -- Function: Calculate next run time
 CREATE OR REPLACE FUNCTION calculate_next_report_run(
-  p_frequency TEXT,
-  p_schedule_time TIME,
-  p_schedule_day_of_week INTEGER,
-  p_schedule_day_of_month INTEGER,
-  p_from_time TIMESTAMPTZ DEFAULT NOW()
+    p_frequency TEXT,
+    p_schedule_time TIME,
+    p_schedule_day_of_week INTEGER,
+    p_schedule_day_of_month INTEGER,
+    p_from_time TIMESTAMPTZ DEFAULT now()
 )
 RETURNS TIMESTAMPTZ AS $$
 DECLARE
@@ -198,9 +224,9 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trigger_update_report_next_run
-  AFTER INSERT ON report_history
-  FOR EACH ROW
-  EXECUTE FUNCTION update_report_next_run();
+AFTER INSERT ON report_history
+FOR EACH ROW
+EXECUTE FUNCTION update_report_next_run();
 
 -- Function: Update updated_at timestamp
 CREATE OR REPLACE FUNCTION update_report_config_timestamp()
@@ -212,20 +238,20 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER trigger_update_report_config_timestamp
-  BEFORE UPDATE ON report_configs
-  FOR EACH ROW
-  EXECUTE FUNCTION update_report_config_timestamp();
+BEFORE UPDATE ON report_configs
+FOR EACH ROW
+EXECUTE FUNCTION update_report_config_timestamp();
 
 -- Function: Get due reports
 CREATE OR REPLACE FUNCTION get_due_reports()
 RETURNS TABLE (
-  id UUID,
-  name TEXT,
-  report_type TEXT,
-  frequency TEXT,
-  format TEXT,
-  recipients TEXT[],
-  filters JSONB
+    id UUID,
+    name TEXT,
+    report_type TEXT,
+    frequency TEXT,
+    format TEXT,
+    recipients TEXT [],
+    filters JSONB
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -253,39 +279,44 @@ ALTER TABLE report_history ENABLE ROW LEVEL SECURITY;
 
 -- Admin and managers can manage all report configs
 CREATE POLICY "Admins can manage report configs"
-  ON report_configs FOR ALL
-  USING (
+ON report_configs FOR ALL
+USING (
     auth.uid() IN (
-      SELECT id FROM employees WHERE role IN ('admin', 'manager', 'ceo') AND status = 'active'
+        SELECT id
+        FROM employees
+        WHERE position IN ('admin', 'manager', 'ceo') AND active = true
     )
-  );
+);
 
 -- Employees can view report configs
 CREATE POLICY "Employees can view report configs"
-  ON report_configs FOR SELECT
-  USING (
+ON report_configs FOR SELECT
+USING (
     auth.uid() IN (
-      SELECT id FROM employees WHERE status = 'active'
+        SELECT id FROM employees
+        WHERE active = true
     )
-  );
+);
 
 -- Admins and managers can view all report history
 CREATE POLICY "Admins can view report history"
-  ON report_history FOR SELECT
-  USING (
+ON report_history FOR SELECT
+USING (
     auth.uid() IN (
-      SELECT id FROM employees WHERE role IN ('admin', 'manager', 'ceo') AND status = 'active'
+        SELECT id
+        FROM employees
+        WHERE position IN ('admin', 'manager', 'ceo') AND active = true
     )
-  );
+);
 
 -- Service role can manage all
 CREATE POLICY "Service role can manage reports"
-  ON report_configs FOR ALL
-  USING (auth.jwt()->>'role' = 'service_role');
+ON report_configs FOR ALL
+USING (auth.jwt() ->> 'role' = 'service_role');
 
 CREATE POLICY "Service role can manage report history"
-  ON report_history FOR ALL
-  USING (auth.jwt()->>'role' = 'service_role');
+ON report_history FOR ALL
+USING (auth.jwt() ->> 'role' = 'service_role');
 
 -- =====================================================
 -- COMMENTS

@@ -5,325 +5,380 @@
 
 -- Business metrics snapshots (daily)
 CREATE TABLE IF NOT EXISTS analytics_daily_metrics (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  metric_date DATE NOT NULL UNIQUE,
-  -- Revenue metrics
-  total_revenue DECIMAL(10,2) DEFAULT 0,
-  total_invoices_issued INTEGER DEFAULT 0,
-  total_invoices_paid INTEGER DEFAULT 0,
-  average_invoice_value DECIMAL(10,2) DEFAULT 0,
-  -- Customer metrics
-  new_customers INTEGER DEFAULT 0,
-  active_customers INTEGER DEFAULT 0,
-  churn_count INTEGER DEFAULT 0,
-  -- Service metrics
-  total_bookings INTEGER DEFAULT 0,
-  completed_bookings INTEGER DEFAULT 0,
-  cancelled_bookings INTEGER DEFAULT 0,
-  average_booking_value DECIMAL(10,2) DEFAULT 0,
-  -- Operational metrics
-  technician_utilization_pct DECIMAL(5,2) DEFAULT 0,
-  average_job_duration_minutes INTEGER DEFAULT 0,
-  first_time_fix_rate DECIMAL(5,2) DEFAULT 0,
-  -- Customer satisfaction
-  average_rating DECIMAL(3,2) DEFAULT 0,
-  nps_score INTEGER DEFAULT 0, -- Net Promoter Score
-  total_reviews INTEGER DEFAULT 0,
-  -- Financial health
-  total_expenses DECIMAL(10,2) DEFAULT 0,
-  profit_margin_pct DECIMAL(5,2) DEFAULT 0,
-  cash_collected DECIMAL(10,2) DEFAULT 0,
-  outstanding_ar DECIMAL(10,2) DEFAULT 0, -- Accounts Receivable
-  created_at TIMESTAMPTZ DEFAULT NOW()
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    metric_date DATE NOT NULL UNIQUE,
+    -- Revenue metrics
+    total_revenue DECIMAL(10, 2) DEFAULT 0,
+    total_invoices_issued INTEGER DEFAULT 0,
+    total_invoices_paid INTEGER DEFAULT 0,
+    average_invoice_value DECIMAL(10, 2) DEFAULT 0,
+    -- Customer metrics
+    new_customers INTEGER DEFAULT 0,
+    active_customers INTEGER DEFAULT 0,
+    churn_count INTEGER DEFAULT 0,
+    -- Service metrics
+    total_bookings INTEGER DEFAULT 0,
+    completed_bookings INTEGER DEFAULT 0,
+    cancelled_bookings INTEGER DEFAULT 0,
+    average_booking_value DECIMAL(10, 2) DEFAULT 0,
+    -- Operational metrics
+    technician_utilization_pct DECIMAL(5, 2) DEFAULT 0,
+    average_job_duration_minutes INTEGER DEFAULT 0,
+    first_time_fix_rate DECIMAL(5, 2) DEFAULT 0,
+    -- Customer satisfaction
+    average_rating DECIMAL(3, 2) DEFAULT 0,
+    nps_score INTEGER DEFAULT 0, -- Net Promoter Score
+    total_reviews INTEGER DEFAULT 0,
+    -- Financial health
+    total_expenses DECIMAL(10, 2) DEFAULT 0,
+    profit_margin_pct DECIMAL(5, 2) DEFAULT 0,
+    cash_collected DECIMAL(10, 2) DEFAULT 0,
+    outstanding_ar DECIMAL(10, 2) DEFAULT 0, -- Accounts Receivable
+    created_at TIMESTAMPTZ DEFAULT now()
 );
 
 -- ML forecast models
 CREATE TABLE IF NOT EXISTS analytics_forecast_models (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  model_name TEXT NOT NULL,
-  model_type TEXT NOT NULL CHECK (model_type IN (
-    'revenue_forecast', 'demand_forecast', 'churn_prediction',
-    'seasonal_analysis', 'equipment_failure_prediction', 'inventory_optimization'
-  )),
-  algorithm TEXT NOT NULL CHECK (algorithm IN (
-    'linear_regression', 'arima', 'prophet', 'lstm', 'random_forest',
-    'xgboost', 'sarima', 'exponential_smoothing'
-  )),
-  version TEXT NOT NULL,
-  training_data_start_date DATE,
-  training_data_end_date DATE,
-  training_sample_size INTEGER,
-  accuracy_score DECIMAL(5,4), -- R² or other metric
-  mae DECIMAL(10,2), -- Mean Absolute Error
-  rmse DECIMAL(10,2), -- Root Mean Squared Error
-  mape DECIMAL(5,2), -- Mean Absolute Percentage Error
-  hyperparameters JSONB,
-  feature_importance JSONB,
-  is_active BOOLEAN DEFAULT true,
-  trained_at TIMESTAMPTZ,
-  trained_by UUID REFERENCES employees(id),
-  notes TEXT,
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW()
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    model_name TEXT NOT NULL,
+    model_type TEXT NOT NULL CHECK (model_type IN (
+        'revenue_forecast', 'demand_forecast', 'churn_prediction',
+        'seasonal_analysis',
+        'equipment_failure_prediction',
+        'inventory_optimization'
+    )),
+    algorithm TEXT NOT NULL CHECK (algorithm IN (
+        'linear_regression', 'arima', 'prophet', 'lstm', 'random_forest',
+        'xgboost', 'sarima', 'exponential_smoothing'
+    )),
+    version TEXT NOT NULL,
+    training_data_start_date DATE,
+    training_data_end_date DATE,
+    training_sample_size INTEGER,
+    accuracy_score DECIMAL(5, 4), -- R² or other metric
+    mae DECIMAL(10, 2), -- Mean Absolute Error
+    rmse DECIMAL(10, 2), -- Root Mean Squared Error
+    mape DECIMAL(5, 2), -- Mean Absolute Percentage Error
+    hyperparameters JSONB,
+    feature_importance JSONB,
+    is_active BOOLEAN DEFAULT true,
+    trained_at TIMESTAMPTZ,
+    trained_by UUID REFERENCES employees (id),
+    notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT now(),
+    updated_at TIMESTAMPTZ DEFAULT now()
 );
 
 -- Forecast predictions
 CREATE TABLE IF NOT EXISTS analytics_forecasts (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  model_id UUID NOT NULL REFERENCES analytics_forecast_models(id) ON DELETE CASCADE,
-  forecast_type TEXT NOT NULL CHECK (forecast_type IN (
-    'revenue', 'bookings', 'demand', 'inventory', 'cash_flow', 'churn'
-  )),
-  forecast_date DATE NOT NULL,
-  predicted_value DECIMAL(12,2) NOT NULL,
-  confidence_lower DECIMAL(12,2), -- lower bound of confidence interval
-  confidence_upper DECIMAL(12,2), -- upper bound of confidence interval
-  confidence_level DECIMAL(3,2) DEFAULT 0.95, -- 95% confidence
-  actual_value DECIMAL(12,2), -- filled in when actual data is available
-  prediction_error DECIMAL(12,2), -- actual - predicted
-  prediction_error_pct DECIMAL(5,2), -- (error / actual) * 100
-  contributing_factors JSONB, -- factors influencing prediction
-  generated_at TIMESTAMPTZ DEFAULT NOW(),
-  created_at TIMESTAMPTZ DEFAULT NOW()
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    model_id UUID NOT NULL REFERENCES analytics_forecast_models (
+        id
+    ) ON DELETE CASCADE,
+    forecast_type TEXT NOT NULL CHECK (forecast_type IN (
+        'revenue', 'bookings', 'demand', 'inventory', 'cash_flow', 'churn'
+    )),
+    forecast_date DATE NOT NULL,
+    predicted_value DECIMAL(12, 2) NOT NULL,
+    confidence_lower DECIMAL(12, 2), -- lower bound of confidence interval
+    confidence_upper DECIMAL(12, 2), -- upper bound of confidence interval
+    confidence_level DECIMAL(3, 2) DEFAULT 0.95, -- 95% confidence
+    actual_value DECIMAL(12, 2), -- filled in when actual data is available
+    prediction_error DECIMAL(12, 2), -- actual - predicted
+    prediction_error_pct DECIMAL(5, 2), -- (error / actual) * 100
+    contributing_factors JSONB, -- factors influencing prediction
+    generated_at TIMESTAMPTZ DEFAULT now(),
+    created_at TIMESTAMPTZ DEFAULT now()
 );
 
 -- Customer lifetime value (CLV) analysis
 CREATE TABLE IF NOT EXISTS analytics_customer_ltv (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  customer_id UUID NOT NULL REFERENCES customers(id) ON DELETE CASCADE,
-  calculation_date DATE NOT NULL DEFAULT CURRENT_DATE,
-  -- Historical metrics
-  first_purchase_date DATE,
-  last_purchase_date DATE,
-  total_purchases INTEGER DEFAULT 0,
-  total_revenue DECIMAL(10,2) DEFAULT 0,
-  average_order_value DECIMAL(10,2) DEFAULT 0,
-  purchase_frequency DECIMAL(5,2) DEFAULT 0, -- purchases per year
-  -- Predictive metrics
-  predicted_ltv DECIMAL(10,2), -- total lifetime value
-  predicted_ltv_3year DECIMAL(10,2),
-  predicted_ltv_5year DECIMAL(10,2),
-  predicted_annual_value DECIMAL(10,2),
-  churn_probability DECIMAL(5,4), -- 0-1 probability of churning
-  churn_risk_segment TEXT CHECK (churn_risk_segment IN ('low', 'medium', 'high', 'critical')),
-  -- Segmentation
-  customer_segment TEXT CHECK (customer_segment IN (
-    'high_value', 'medium_value', 'low_value', 'at_risk', 'new', 'dormant'
-  )),
-  rfm_score TEXT, -- Recency, Frequency, Monetary score (e.g., '555')
-  -- Engagement
-  days_since_last_purchase INTEGER,
-  predicted_next_purchase_date DATE,
-  engagement_score DECIMAL(3,2), -- 0-1 score
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW(),
-  UNIQUE(customer_id, calculation_date)
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    customer_id UUID NOT NULL REFERENCES customers (id) ON DELETE CASCADE,
+    calculation_date DATE NOT NULL DEFAULT current_date,
+    -- Historical metrics
+    first_purchase_date DATE,
+    last_purchase_date DATE,
+    total_purchases INTEGER DEFAULT 0,
+    total_revenue DECIMAL(10, 2) DEFAULT 0,
+    average_order_value DECIMAL(10, 2) DEFAULT 0,
+    purchase_frequency DECIMAL(5, 2) DEFAULT 0, -- purchases per year
+    -- Predictive metrics
+    predicted_ltv DECIMAL(10, 2), -- total lifetime value
+    predicted_ltv_3year DECIMAL(10, 2),
+    predicted_ltv_5year DECIMAL(10, 2),
+    predicted_annual_value DECIMAL(10, 2),
+    churn_probability DECIMAL(5, 4), -- 0-1 probability of churning
+    churn_risk_segment TEXT CHECK (
+        churn_risk_segment IN ('low', 'medium', 'high', 'critical')
+    ),
+    -- Segmentation
+    customer_segment TEXT CHECK (customer_segment IN (
+        'high_value', 'medium_value', 'low_value', 'at_risk', 'new', 'dormant'
+    )),
+    rfm_score TEXT, -- Recency, Frequency, Monetary score (e.g., '555')
+    -- Engagement
+    days_since_last_purchase INTEGER,
+    predicted_next_purchase_date DATE,
+    engagement_score DECIMAL(3, 2), -- 0-1 score
+    created_at TIMESTAMPTZ DEFAULT now(),
+    updated_at TIMESTAMPTZ DEFAULT now(),
+    UNIQUE (customer_id, calculation_date)
 );
 
 -- Service demand patterns
 CREATE TABLE IF NOT EXISTS analytics_demand_patterns (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  pattern_type TEXT NOT NULL CHECK (pattern_type IN (
-    'daily', 'weekly', 'monthly', 'seasonal', 'holiday', 'weather_based'
-  )),
-  service_category TEXT, -- 'repair', 'maintenance', 'installation', etc
-  day_of_week INTEGER, -- 0-6 (Sunday-Saturday)
-  month INTEGER, -- 1-12
-  hour INTEGER, -- 0-23
-  temperature_range TEXT, -- 'hot', 'mild', 'cold'
-  weather_condition TEXT, -- 'sunny', 'rainy', 'snow', etc
-  holiday_name TEXT,
-  demand_multiplier DECIMAL(5,2) NOT NULL DEFAULT 1.0, -- vs baseline
-  average_bookings DECIMAL(8,2),
-  confidence_score DECIMAL(3,2),
-  sample_size INTEGER,
-  last_calculated_at TIMESTAMPTZ,
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW()
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    pattern_type TEXT NOT NULL CHECK (pattern_type IN (
+        'daily', 'weekly', 'monthly', 'seasonal', 'holiday', 'weather_based'
+    )),
+    service_category TEXT, -- 'repair', 'maintenance', 'installation', etc
+    day_of_week INTEGER, -- 0-6 (Sunday-Saturday)
+    month INTEGER, -- 1-12
+    hour INTEGER, -- 0-23
+    temperature_range TEXT, -- 'hot', 'mild', 'cold'
+    weather_condition TEXT, -- 'sunny', 'rainy', 'snow', etc
+    holiday_name TEXT,
+    demand_multiplier DECIMAL(5, 2) NOT NULL DEFAULT 1.0, -- vs baseline
+    average_bookings DECIMAL(8, 2),
+    confidence_score DECIMAL(3, 2),
+    sample_size INTEGER,
+    last_calculated_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT now(),
+    updated_at TIMESTAMPTZ DEFAULT now()
 );
 
 -- Equipment failure predictions
 CREATE TABLE IF NOT EXISTS analytics_equipment_predictions (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  equipment_id UUID NOT NULL REFERENCES customer_equipment(id) ON DELETE CASCADE,
-  prediction_date DATE NOT NULL DEFAULT CURRENT_DATE,
-  failure_probability DECIMAL(5,4) NOT NULL, -- 0-1 probability
-  risk_level TEXT CHECK (risk_level IN ('low', 'medium', 'high', 'critical')),
-  predicted_failure_date DATE,
-  confidence_interval_days INTEGER, -- +/- days
-  contributing_factors JSONB, -- age, usage, maintenance history, etc
-  recommended_action TEXT,
-  maintenance_priority INTEGER, -- 1-5, 1=highest
-  estimated_repair_cost DECIMAL(10,2),
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW()
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    equipment_id UUID NOT NULL REFERENCES customer_equipment (
+        id
+    ) ON DELETE CASCADE,
+    prediction_date DATE NOT NULL DEFAULT current_date,
+    failure_probability DECIMAL(5, 4) NOT NULL, -- 0-1 probability
+    risk_level TEXT CHECK (risk_level IN ('low', 'medium', 'high', 'critical')),
+    predicted_failure_date DATE,
+    confidence_interval_days INTEGER, -- +/- days
+    contributing_factors JSONB, -- age, usage, maintenance history, etc
+    recommended_action TEXT,
+    maintenance_priority INTEGER, -- 1-5, 1=highest
+    estimated_repair_cost DECIMAL(10, 2),
+    created_at TIMESTAMPTZ DEFAULT now(),
+    updated_at TIMESTAMPTZ DEFAULT now()
 );
 
 -- Marketing campaign analytics
 CREATE TABLE IF NOT EXISTS analytics_campaign_performance (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  campaign_id UUID REFERENCES marketing_campaigns(id), -- links to marketing automation
-  metric_date DATE NOT NULL,
-  impressions INTEGER DEFAULT 0,
-  clicks INTEGER DEFAULT 0,
-  conversions INTEGER DEFAULT 0,
-  cost DECIMAL(10,2) DEFAULT 0,
-  revenue DECIMAL(10,2) DEFAULT 0,
-  ctr DECIMAL(5,4), -- Click-through rate
-  conversion_rate DECIMAL(5,4),
-  cost_per_click DECIMAL(8,2),
-  cost_per_acquisition DECIMAL(10,2),
-  roi DECIMAL(8,2), -- Return on investment %
-  bookings_generated INTEGER DEFAULT 0,
-  new_customers_acquired INTEGER DEFAULT 0,
-  created_at TIMESTAMPTZ DEFAULT NOW()
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    -- links to marketing automation
+    campaign_id UUID REFERENCES marketing_campaigns (id),
+    metric_date DATE NOT NULL,
+    impressions INTEGER DEFAULT 0,
+    clicks INTEGER DEFAULT 0,
+    conversions INTEGER DEFAULT 0,
+    cost DECIMAL(10, 2) DEFAULT 0,
+    revenue DECIMAL(10, 2) DEFAULT 0,
+    ctr DECIMAL(5, 4), -- Click-through rate
+    conversion_rate DECIMAL(5, 4),
+    cost_per_click DECIMAL(8, 2),
+    cost_per_acquisition DECIMAL(10, 2),
+    roi DECIMAL(8, 2), -- Return on investment %
+    bookings_generated INTEGER DEFAULT 0,
+    new_customers_acquired INTEGER DEFAULT 0,
+    created_at TIMESTAMPTZ DEFAULT now()
 );
 
 -- Technician performance analytics
 CREATE TABLE IF NOT EXISTS analytics_technician_performance (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  technician_id UUID NOT NULL REFERENCES employees(id) ON DELETE CASCADE,
-  metric_date DATE NOT NULL,
-  jobs_completed INTEGER DEFAULT 0,
-  jobs_scheduled INTEGER DEFAULT 0,
-  completion_rate DECIMAL(5,2),
-  total_revenue_generated DECIMAL(10,2) DEFAULT 0,
-  average_job_value DECIMAL(10,2),
-  average_job_duration_minutes INTEGER,
-  first_time_fix_rate DECIMAL(5,2),
-  customer_satisfaction_avg DECIMAL(3,2),
-  callbacks_required INTEGER DEFAULT 0,
-  parts_efficiency_score DECIMAL(3,2), -- how well they estimate parts
-  on_time_arrival_rate DECIMAL(5,2),
-  upsells_generated INTEGER DEFAULT 0,
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  UNIQUE(technician_id, metric_date)
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    technician_id UUID NOT NULL REFERENCES employees (id) ON DELETE CASCADE,
+    metric_date DATE NOT NULL,
+    jobs_completed INTEGER DEFAULT 0,
+    jobs_scheduled INTEGER DEFAULT 0,
+    completion_rate DECIMAL(5, 2),
+    total_revenue_generated DECIMAL(10, 2) DEFAULT 0,
+    average_job_value DECIMAL(10, 2),
+    average_job_duration_minutes INTEGER,
+    first_time_fix_rate DECIMAL(5, 2),
+    customer_satisfaction_avg DECIMAL(3, 2),
+    callbacks_required INTEGER DEFAULT 0,
+    parts_efficiency_score DECIMAL(3, 2), -- how well they estimate parts
+    on_time_arrival_rate DECIMAL(5, 2),
+    upsells_generated INTEGER DEFAULT 0,
+    created_at TIMESTAMPTZ DEFAULT now(),
+    UNIQUE (technician_id, metric_date)
 );
 
 -- Service area performance
 CREATE TABLE IF NOT EXISTS analytics_service_area_metrics (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  zip_code TEXT NOT NULL,
-  metric_date DATE NOT NULL,
-  total_customers INTEGER DEFAULT 0,
-  active_customers INTEGER DEFAULT 0,
-  total_bookings INTEGER DEFAULT 0,
-  total_revenue DECIMAL(10,2) DEFAULT 0,
-  average_job_value DECIMAL(10,2),
-  market_penetration_pct DECIMAL(5,2), -- % of households served
-  customer_density DECIMAL(8,2), -- customers per sq mile
-  average_drive_time_minutes INTEGER,
-  profitability_score DECIMAL(3,2), -- 0-1 score
-  growth_rate_pct DECIMAL(5,2), -- vs last period
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  UNIQUE(zip_code, metric_date)
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    zip_code TEXT NOT NULL,
+    metric_date DATE NOT NULL,
+    total_customers INTEGER DEFAULT 0,
+    active_customers INTEGER DEFAULT 0,
+    total_bookings INTEGER DEFAULT 0,
+    total_revenue DECIMAL(10, 2) DEFAULT 0,
+    average_job_value DECIMAL(10, 2),
+    market_penetration_pct DECIMAL(5, 2), -- % of households served
+    customer_density DECIMAL(8, 2), -- customers per sq mile
+    average_drive_time_minutes INTEGER,
+    profitability_score DECIMAL(3, 2), -- 0-1 score
+    growth_rate_pct DECIMAL(5, 2), -- vs last period
+    created_at TIMESTAMPTZ DEFAULT now(),
+    UNIQUE (zip_code, metric_date)
 );
 
 -- Business KPIs dashboard
 CREATE TABLE IF NOT EXISTS analytics_kpis (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  kpi_name TEXT NOT NULL,
-  kpi_category TEXT NOT NULL CHECK (kpi_category IN (
-    'financial', 'operational', 'customer', 'growth', 'efficiency'
-  )),
-  metric_date DATE NOT NULL,
-  actual_value DECIMAL(12,2) NOT NULL,
-  target_value DECIMAL(12,2),
-  previous_period_value DECIMAL(12,2),
-  change_amount DECIMAL(12,2),
-  change_percent DECIMAL(5,2),
-  performance_status TEXT CHECK (performance_status IN (
-    'exceeds', 'meets', 'below', 'critical'
-  )),
-  trend TEXT CHECK (trend IN ('up', 'down', 'stable')),
-  notes TEXT,
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  UNIQUE(kpi_name, metric_date)
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    kpi_name TEXT NOT NULL,
+    kpi_category TEXT NOT NULL CHECK (kpi_category IN (
+        'financial', 'operational', 'customer', 'growth', 'efficiency'
+    )),
+    metric_date DATE NOT NULL,
+    actual_value DECIMAL(12, 2) NOT NULL,
+    target_value DECIMAL(12, 2),
+    previous_period_value DECIMAL(12, 2),
+    change_amount DECIMAL(12, 2),
+    change_percent DECIMAL(5, 2),
+    performance_status TEXT CHECK (performance_status IN (
+        'exceeds', 'meets', 'below', 'critical'
+    )),
+    trend TEXT CHECK (trend IN ('up', 'down', 'stable')),
+    notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT now(),
+    UNIQUE (kpi_name, metric_date)
 );
 
 -- Cohort analysis
 CREATE TABLE IF NOT EXISTS analytics_cohorts (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  cohort_name TEXT NOT NULL,
-  cohort_type TEXT NOT NULL CHECK (cohort_type IN (
-    'acquisition_month', 'first_service_type', 'equipment_type',
-    'service_area', 'referral_source', 'customer_segment'
-  )),
-  cohort_start_date DATE NOT NULL,
-  cohort_month INTEGER NOT NULL, -- 0, 1, 2, ... months since cohort start
-  customer_count INTEGER DEFAULT 0,
-  active_customers INTEGER DEFAULT 0,
-  retention_rate DECIMAL(5,2),
-  revenue DECIMAL(10,2) DEFAULT 0,
-  revenue_per_customer DECIMAL(10,2),
-  repeat_purchase_rate DECIMAL(5,2),
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  UNIQUE(cohort_name, cohort_month)
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    cohort_name TEXT NOT NULL,
+    cohort_type TEXT NOT NULL CHECK (cohort_type IN (
+        'acquisition_month', 'first_service_type', 'equipment_type',
+        'service_area', 'referral_source', 'customer_segment'
+    )),
+    cohort_start_date DATE NOT NULL,
+    cohort_month INTEGER NOT NULL, -- 0, 1, 2, ... months since cohort start
+    customer_count INTEGER DEFAULT 0,
+    active_customers INTEGER DEFAULT 0,
+    retention_rate DECIMAL(5, 2),
+    revenue DECIMAL(10, 2) DEFAULT 0,
+    revenue_per_customer DECIMAL(10, 2),
+    repeat_purchase_rate DECIMAL(5, 2),
+    created_at TIMESTAMPTZ DEFAULT now(),
+    UNIQUE (cohort_name, cohort_month)
 );
 
 -- Real-time analytics cache
 CREATE TABLE IF NOT EXISTS analytics_cache (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  cache_key TEXT NOT NULL UNIQUE,
-  cache_type TEXT NOT NULL,
-  cached_data JSONB NOT NULL,
-  expires_at TIMESTAMPTZ NOT NULL,
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW()
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    cache_key TEXT NOT NULL UNIQUE,
+    cache_type TEXT NOT NULL,
+    cached_data JSONB NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ DEFAULT now(),
+    updated_at TIMESTAMPTZ DEFAULT now()
 );
 
 -- Indexes
-CREATE INDEX IF NOT EXISTS idx_daily_metrics_date ON analytics_daily_metrics(metric_date DESC);
-CREATE INDEX IF NOT EXISTS idx_forecast_models_type ON analytics_forecast_models(model_type);
-CREATE INDEX IF NOT EXISTS idx_forecast_models_active ON analytics_forecast_models(is_active);
-CREATE INDEX IF NOT EXISTS idx_forecasts_model_id ON analytics_forecasts(model_id);
-CREATE INDEX IF NOT EXISTS idx_forecasts_date ON analytics_forecasts(forecast_date);
-CREATE INDEX IF NOT EXISTS idx_forecasts_type ON analytics_forecasts(forecast_type);
-CREATE INDEX IF NOT EXISTS idx_customer_ltv_customer_id ON analytics_customer_ltv(customer_id);
-CREATE INDEX IF NOT EXISTS idx_customer_ltv_date ON analytics_customer_ltv(calculation_date DESC);
-CREATE INDEX IF NOT EXISTS idx_customer_ltv_segment ON analytics_customer_ltv(customer_segment);
-CREATE INDEX IF NOT EXISTS idx_customer_ltv_churn_risk ON analytics_customer_ltv(churn_risk_segment);
-CREATE INDEX IF NOT EXISTS idx_demand_patterns_type ON analytics_demand_patterns(pattern_type);
-CREATE INDEX IF NOT EXISTS idx_equipment_predictions_equipment_id ON analytics_equipment_predictions(equipment_id);
-CREATE INDEX IF NOT EXISTS idx_equipment_predictions_risk ON analytics_equipment_predictions(risk_level);
-CREATE INDEX IF NOT EXISTS idx_equipment_predictions_date ON analytics_equipment_predictions(prediction_date);
-CREATE INDEX IF NOT EXISTS idx_campaign_performance_campaign_id ON analytics_campaign_performance(campaign_id);
-CREATE INDEX IF NOT EXISTS idx_campaign_performance_date ON analytics_campaign_performance(metric_date DESC);
-CREATE INDEX IF NOT EXISTS idx_technician_performance_tech_id ON analytics_technician_performance(technician_id);
-CREATE INDEX IF NOT EXISTS idx_technician_performance_date ON analytics_technician_performance(metric_date DESC);
-CREATE INDEX IF NOT EXISTS idx_service_area_metrics_zip ON analytics_service_area_metrics(zip_code);
-CREATE INDEX IF NOT EXISTS idx_service_area_metrics_date ON analytics_service_area_metrics(metric_date DESC);
-CREATE INDEX IF NOT EXISTS idx_kpis_category ON analytics_kpis(kpi_category);
-CREATE INDEX IF NOT EXISTS idx_kpis_date ON analytics_kpis(metric_date DESC);
-CREATE INDEX IF NOT EXISTS idx_cohorts_name ON analytics_cohorts(cohort_name);
-CREATE INDEX IF NOT EXISTS idx_cohorts_type ON analytics_cohorts(cohort_type);
-CREATE INDEX IF NOT EXISTS idx_analytics_cache_key ON analytics_cache(cache_key);
-CREATE INDEX IF NOT EXISTS idx_analytics_cache_expires ON analytics_cache(expires_at);
+CREATE INDEX IF NOT EXISTS idx_daily_metrics_date ON analytics_daily_metrics (
+    metric_date DESC
+);
+CREATE INDEX IF NOT EXISTS idx_forecast_models_type ON analytics_forecast_models (
+    model_type
+);
+CREATE INDEX IF NOT EXISTS idx_forecast_models_active ON analytics_forecast_models (
+    is_active
+);
+CREATE INDEX IF NOT EXISTS idx_forecasts_model_id ON analytics_forecasts (
+    model_id
+);
+CREATE INDEX IF NOT EXISTS idx_forecasts_date ON analytics_forecasts (
+    forecast_date
+);
+CREATE INDEX IF NOT EXISTS idx_forecasts_type ON analytics_forecasts (
+    forecast_type
+);
+CREATE INDEX IF NOT EXISTS idx_customer_ltv_customer_id ON analytics_customer_ltv (
+    customer_id
+);
+CREATE INDEX IF NOT EXISTS idx_customer_ltv_date ON analytics_customer_ltv (
+    calculation_date DESC
+);
+CREATE INDEX IF NOT EXISTS idx_customer_ltv_segment ON analytics_customer_ltv (
+    customer_segment
+);
+CREATE INDEX IF NOT EXISTS idx_customer_ltv_churn_risk ON analytics_customer_ltv (
+    churn_risk_segment
+);
+CREATE INDEX IF NOT EXISTS idx_demand_patterns_type ON analytics_demand_patterns (
+    pattern_type
+);
+CREATE INDEX IF NOT EXISTS idx_equipment_predictions_equipment_id ON analytics_equipment_predictions (
+    equipment_id
+);
+CREATE INDEX IF NOT EXISTS idx_equipment_predictions_risk ON analytics_equipment_predictions (
+    risk_level
+);
+CREATE INDEX IF NOT EXISTS idx_equipment_predictions_date ON analytics_equipment_predictions (
+    prediction_date
+);
+CREATE INDEX IF NOT EXISTS idx_campaign_performance_campaign_id ON analytics_campaign_performance (
+    campaign_id
+);
+CREATE INDEX IF NOT EXISTS idx_campaign_performance_date ON analytics_campaign_performance (
+    metric_date DESC
+);
+CREATE INDEX IF NOT EXISTS idx_technician_performance_tech_id ON analytics_technician_performance (
+    technician_id
+);
+CREATE INDEX IF NOT EXISTS idx_technician_performance_date ON analytics_technician_performance (
+    metric_date DESC
+);
+CREATE INDEX IF NOT EXISTS idx_service_area_metrics_zip ON analytics_service_area_metrics (
+    zip_code
+);
+CREATE INDEX IF NOT EXISTS idx_service_area_metrics_date ON analytics_service_area_metrics (
+    metric_date DESC
+);
+CREATE INDEX IF NOT EXISTS idx_kpis_category ON analytics_kpis (kpi_category);
+CREATE INDEX IF NOT EXISTS idx_kpis_date ON analytics_kpis (metric_date DESC);
+CREATE INDEX IF NOT EXISTS idx_cohorts_name ON analytics_cohorts (cohort_name);
+CREATE INDEX IF NOT EXISTS idx_cohorts_type ON analytics_cohorts (cohort_type);
+CREATE INDEX IF NOT EXISTS idx_analytics_cache_key ON analytics_cache (
+    cache_key
+);
+CREATE INDEX IF NOT EXISTS idx_analytics_cache_expires ON analytics_cache (
+    expires_at
+);
 
 -- Triggers
 CREATE TRIGGER update_forecast_models_updated_at
-  BEFORE UPDATE ON analytics_forecast_models
-  FOR EACH ROW EXECUTE FUNCTION update_customer_portal_updated_at();
+BEFORE UPDATE ON analytics_forecast_models
+FOR EACH ROW EXECUTE FUNCTION update_customer_portal_updated_at();
 
 CREATE TRIGGER update_customer_ltv_updated_at
-  BEFORE UPDATE ON analytics_customer_ltv
-  FOR EACH ROW EXECUTE FUNCTION update_customer_portal_updated_at();
+BEFORE UPDATE ON analytics_customer_ltv
+FOR EACH ROW EXECUTE FUNCTION update_customer_portal_updated_at();
 
 CREATE TRIGGER update_demand_patterns_updated_at
-  BEFORE UPDATE ON analytics_demand_patterns
-  FOR EACH ROW EXECUTE FUNCTION update_customer_portal_updated_at();
+BEFORE UPDATE ON analytics_demand_patterns
+FOR EACH ROW EXECUTE FUNCTION update_customer_portal_updated_at();
 
 CREATE TRIGGER update_equipment_predictions_updated_at
-  BEFORE UPDATE ON analytics_equipment_predictions
-  FOR EACH ROW EXECUTE FUNCTION update_customer_portal_updated_at();
+BEFORE UPDATE ON analytics_equipment_predictions
+FOR EACH ROW EXECUTE FUNCTION update_customer_portal_updated_at();
 
 CREATE TRIGGER update_analytics_cache_updated_at
-  BEFORE UPDATE ON analytics_cache
-  FOR EACH ROW EXECUTE FUNCTION update_customer_portal_updated_at();
+BEFORE UPDATE ON analytics_cache
+FOR EACH ROW EXECUTE FUNCTION update_customer_portal_updated_at();
 
 -- Function to calculate daily metrics
-CREATE OR REPLACE FUNCTION calculate_daily_metrics(p_date DATE DEFAULT CURRENT_DATE)
-RETURNS void AS $$
+CREATE OR REPLACE FUNCTION calculate_daily_metrics(
+    p_date DATE DEFAULT current_date
+)
+RETURNS VOID AS $$
 DECLARE
   v_revenue DECIMAL(10,2);
   v_invoices_issued INTEGER;
@@ -396,7 +451,7 @@ $$ LANGUAGE plpgsql;
 
 -- Function to calculate customer LTV
 CREATE OR REPLACE FUNCTION calculate_customer_ltv(p_customer_id UUID)
-RETURNS void AS $$
+RETURNS VOID AS $$
 DECLARE
   v_first_purchase DATE;
   v_last_purchase DATE;

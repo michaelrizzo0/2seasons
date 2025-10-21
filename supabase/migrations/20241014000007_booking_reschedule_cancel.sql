@@ -8,55 +8,69 @@
 
 -- Cancellation fields
 ALTER TABLE bookings
-  ADD COLUMN IF NOT EXISTS cancellation_reason TEXT,
-  ADD COLUMN IF NOT EXISTS cancelled_by_customer_id UUID REFERENCES customers(id),
-  ADD COLUMN IF NOT EXISTS refund_amount DECIMAL(10,2),
-  ADD COLUMN IF NOT EXISTS refund_processed BOOLEAN DEFAULT FALSE,
-  ADD COLUMN IF NOT EXISTS refund_processed_at TIMESTAMPTZ,
-  ADD COLUMN IF NOT EXISTS deposit_paid DECIMAL(10,2) DEFAULT 0.00;
+ADD COLUMN IF NOT EXISTS cancellation_reason TEXT,
+ADD COLUMN IF NOT EXISTS cancelled_by_customer_id UUID REFERENCES customers (
+    id
+),
+ADD COLUMN IF NOT EXISTS refund_amount DECIMAL(10, 2),
+ADD COLUMN IF NOT EXISTS refund_processed BOOLEAN DEFAULT FALSE,
+ADD COLUMN IF NOT EXISTS refund_processed_at TIMESTAMPTZ,
+ADD COLUMN IF NOT EXISTS deposit_paid DECIMAL(10, 2) DEFAULT 0.00;
 
 -- Reschedule tracking
 ALTER TABLE bookings
-  ADD COLUMN IF NOT EXISTS reschedule_count INTEGER DEFAULT 0,
-  ADD COLUMN IF NOT EXISTS last_rescheduled_at TIMESTAMPTZ,
-  ADD COLUMN IF NOT EXISTS original_scheduled_start TIMESTAMPTZ,
-  ADD COLUMN IF NOT EXISTS original_scheduled_end TIMESTAMPTZ;
+ADD COLUMN IF NOT EXISTS reschedule_count INTEGER DEFAULT 0,
+ADD COLUMN IF NOT EXISTS last_rescheduled_at TIMESTAMPTZ,
+ADD COLUMN IF NOT EXISTS original_scheduled_start TIMESTAMPTZ,
+ADD COLUMN IF NOT EXISTS original_scheduled_end TIMESTAMPTZ;
 
 -- Payment tracking (for deposits/refunds)
 ALTER TABLE bookings
-  ADD COLUMN IF NOT EXISTS stripe_payment_intent_id VARCHAR(255),
-  ADD COLUMN IF NOT EXISTS stripe_refund_id VARCHAR(255);
+ADD COLUMN IF NOT EXISTS stripe_payment_intent_id VARCHAR(255),
+ADD COLUMN IF NOT EXISTS stripe_refund_id VARCHAR(255);
 
 -- Create indexes for performance
 CREATE INDEX IF NOT EXISTS idx_bookings_cancelled_by_customer
-  ON bookings(cancelled_by_customer_id)
-  WHERE cancelled_by_customer_id IS NOT NULL;
+ON bookings (cancelled_by_customer_id)
+WHERE cancelled_by_customer_id IS NOT NULL;
 
 CREATE INDEX IF NOT EXISTS idx_bookings_refund_processed
-  ON bookings(refund_processed)
-  WHERE refund_processed = FALSE AND refund_amount IS NOT NULL;
+ON bookings (refund_processed)
+WHERE refund_processed = FALSE AND refund_amount IS NOT NULL;
 
 -- ============================================================================
 -- CREATE AUDIT LOG TABLE FOR BOOKING CHANGES
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS booking_audit_log (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  booking_id UUID NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
-  action VARCHAR(50) NOT NULL CHECK (action IN ('created', 'rescheduled', 'cancelled', 'completed', 'status_changed')),
-  performed_by_type VARCHAR(20) NOT NULL CHECK (performed_by_type IN ('customer', 'employee', 'system')),
-  performed_by_id UUID,
-  old_values JSONB,
-  new_values JSONB,
-  reason TEXT,
-  ip_address INET,
-  user_agent TEXT,
-  created_at TIMESTAMPTZ DEFAULT NOW()
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    booking_id UUID NOT NULL REFERENCES bookings (id) ON DELETE CASCADE,
+    action VARCHAR(50) NOT NULL CHECK (
+        action IN (
+            'created', 'rescheduled', 'cancelled', 'completed', 'status_changed'
+        )
+    ),
+    performed_by_type VARCHAR(20) NOT NULL CHECK (
+        performed_by_type IN ('customer', 'employee', 'system')
+    ),
+    performed_by_id UUID,
+    old_values JSONB,
+    new_values JSONB,
+    reason TEXT,
+    ip_address INET,
+    user_agent TEXT,
+    created_at TIMESTAMPTZ DEFAULT now()
 );
 
-CREATE INDEX IF NOT EXISTS idx_booking_audit_log_booking_id ON booking_audit_log(booking_id);
-CREATE INDEX IF NOT EXISTS idx_booking_audit_log_action ON booking_audit_log(action);
-CREATE INDEX IF NOT EXISTS idx_booking_audit_log_created_at ON booking_audit_log(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_booking_audit_log_booking_id ON booking_audit_log (
+    booking_id
+);
+CREATE INDEX IF NOT EXISTS idx_booking_audit_log_action ON booking_audit_log (
+    action
+);
+CREATE INDEX IF NOT EXISTS idx_booking_audit_log_created_at ON booking_audit_log (
+    created_at DESC
+);
 
 COMMENT ON TABLE booking_audit_log IS 'Tracks all changes to bookings for compliance and customer support';
 
@@ -65,13 +79,13 @@ COMMENT ON TABLE booking_audit_log IS 'Tracks all changes to bookings for compli
 -- ============================================================================
 
 CREATE OR REPLACE FUNCTION calculate_booking_refund(
-  p_booking_id UUID
+    p_booking_id UUID
 )
 RETURNS TABLE (
-  refund_amount DECIMAL(10,2),
-  cancellation_fee DECIMAL(10,2),
-  policy_applied VARCHAR(50),
-  hours_until_booking DECIMAL(10,2)
+    refund_amount DECIMAL(10, 2),
+    cancellation_fee DECIMAL(10, 2),
+    policy_applied VARCHAR(50),
+    hours_until_booking DECIMAL(10, 2)
 ) AS $$
 DECLARE
   v_booking RECORD;
@@ -125,14 +139,14 @@ COMMENT ON FUNCTION calculate_booking_refund IS 'Calculates refund amount based 
 -- ============================================================================
 
 CREATE OR REPLACE FUNCTION check_reschedule_availability(
-  p_booking_id UUID,
-  p_new_start TIMESTAMPTZ,
-  p_new_end TIMESTAMPTZ
+    p_booking_id UUID,
+    p_new_start TIMESTAMPTZ,
+    p_new_end TIMESTAMPTZ
 )
 RETURNS TABLE (
-  is_available BOOLEAN,
-  conflict_count INTEGER,
-  conflicting_bookings UUID[]
+    is_available BOOLEAN,
+    conflict_count INTEGER,
+    conflicting_bookings UUID []
 ) AS $$
 DECLARE
   v_tech_id UUID;
@@ -176,15 +190,15 @@ COMMENT ON FUNCTION check_reschedule_availability IS 'Checks if reschedule time 
 -- ============================================================================
 
 CREATE OR REPLACE FUNCTION get_alternate_time_slots(
-  p_booking_id UUID,
-  p_preferred_date DATE,
-  p_duration_minutes INTEGER DEFAULT 120
+    p_booking_id UUID,
+    p_preferred_date DATE,
+    p_duration_minutes INTEGER DEFAULT 120
 )
 RETURNS TABLE (
-  slot_start TIMESTAMPTZ,
-  slot_end TIMESTAMPTZ,
-  tech_id UUID,
-  tech_name TEXT
+    slot_start TIMESTAMPTZ,
+    slot_end TIMESTAMPTZ,
+    tech_id UUID,
+    tech_name TEXT
 ) AS $$
 DECLARE
   v_booking RECORD;
@@ -237,16 +251,16 @@ COMMENT ON FUNCTION get_alternate_time_slots IS 'Suggests alternate available ti
 -- ============================================================================
 
 CREATE OR REPLACE FUNCTION process_booking_cancellation(
-  p_booking_id UUID,
-  p_customer_id UUID,
-  p_reason TEXT DEFAULT NULL,
-  p_ip_address INET DEFAULT NULL
+    p_booking_id UUID,
+    p_customer_id UUID,
+    p_reason TEXT DEFAULT NULL,
+    p_ip_address INET DEFAULT NULL
 )
 RETURNS TABLE (
-  success BOOLEAN,
-  refund_amount DECIMAL(10,2),
-  policy_applied VARCHAR(50),
-  message TEXT
+    success BOOLEAN,
+    refund_amount DECIMAL(10, 2),
+    policy_applied VARCHAR(50),
+    message TEXT
 ) AS $$
 DECLARE
   v_booking RECORD;
@@ -325,17 +339,17 @@ COMMENT ON FUNCTION process_booking_cancellation IS 'Processes booking cancellat
 -- ============================================================================
 
 CREATE OR REPLACE FUNCTION process_booking_reschedule(
-  p_booking_id UUID,
-  p_customer_id UUID,
-  p_new_start TIMESTAMPTZ,
-  p_new_end TIMESTAMPTZ,
-  p_reason TEXT DEFAULT NULL,
-  p_ip_address INET DEFAULT NULL
+    p_booking_id UUID,
+    p_customer_id UUID,
+    p_new_start TIMESTAMPTZ,
+    p_new_end TIMESTAMPTZ,
+    p_reason TEXT DEFAULT NULL,
+    p_ip_address INET DEFAULT NULL
 )
 RETURNS TABLE (
-  success BOOLEAN,
-  message TEXT,
-  conflicts INTEGER
+    success BOOLEAN,
+    message TEXT,
+    conflicts INTEGER
 ) AS $$
 DECLARE
   v_booking RECORD;
@@ -433,21 +447,23 @@ COMMENT ON FUNCTION process_booking_reschedule IS 'Processes booking reschedule 
 -- View: Recent Cancellations
 CREATE OR REPLACE VIEW recent_cancellations AS
 SELECT
-  b.id,
-  b.customer_id,
-  c.first_name || ' ' || c.last_name as customer_name,
-  c.email as customer_email,
-  b.service_category,
-  b.scheduled_start,
-  b.cancelled_at,
-  b.cancellation_reason,
-  b.refund_amount,
-  b.refund_processed,
-  EXTRACT(EPOCH FROM (b.cancelled_at - b.created_at)) / 3600 as hours_before_cancellation
-FROM bookings b
-JOIN customers c ON c.id = b.customer_id
-WHERE b.status = 'cancelled'
-  AND b.cancelled_at > NOW() - INTERVAL '30 days'
+    b.id,
+    b.customer_id,
+    c.email AS customer_email,
+    b.service_category,
+    b.scheduled_start,
+    b.cancelled_at,
+    b.cancellation_reason,
+    b.refund_amount,
+    b.refund_processed,
+    c.first_name || ' ' || c.last_name AS customer_name,
+    extract(EPOCH FROM (b.cancelled_at - b.created_at))
+    / 3600 AS hours_before_cancellation
+FROM bookings AS b
+INNER JOIN customers AS c ON b.customer_id = c.id
+WHERE
+    b.status = 'cancelled'
+    AND b.cancelled_at > now() - INTERVAL '30 days'
 ORDER BY b.cancelled_at DESC;
 
 COMMENT ON VIEW recent_cancellations IS 'Recent booking cancellations for analysis and refund processing';
@@ -455,24 +471,28 @@ COMMENT ON VIEW recent_cancellations IS 'Recent booking cancellations for analys
 -- View: Reschedule History
 CREATE OR REPLACE VIEW reschedule_history AS
 SELECT
-  b.id as booking_id,
-  b.customer_id,
-  c.first_name || ' ' || c.last_name as customer_name,
-  b.service_category,
-  b.original_scheduled_start,
-  b.scheduled_start as current_scheduled_start,
-  b.reschedule_count,
-  b.last_rescheduled_at,
-  bal.reason as last_reschedule_reason
-FROM bookings b
-JOIN customers c ON c.id = b.customer_id
+    b.id AS booking_id,
+    b.customer_id,
+    b.service_category,
+    b.original_scheduled_start,
+    b.scheduled_start AS current_scheduled_start,
+    b.reschedule_count,
+    b.last_rescheduled_at,
+    bal.reason AS last_reschedule_reason,
+    c.first_name || ' ' || c.last_name AS customer_name
+FROM bookings AS b
+INNER JOIN customers AS c ON b.customer_id = c.id
 LEFT JOIN LATERAL (
-  SELECT reason, created_at
-  FROM booking_audit_log
-  WHERE booking_id = b.id AND action = 'rescheduled'
-  ORDER BY created_at DESC
-  LIMIT 1
-) bal ON TRUE
+    SELECT
+        booking_audit_log.reason,
+        booking_audit_log.created_at
+    FROM booking_audit_log
+    WHERE
+        booking_audit_log.booking_id = b.id
+        AND booking_audit_log.action = 'rescheduled'
+    ORDER BY booking_audit_log.created_at DESC
+    LIMIT 1
+) AS bal ON TRUE
 WHERE b.reschedule_count > 0
 ORDER BY b.last_rescheduled_at DESC;
 

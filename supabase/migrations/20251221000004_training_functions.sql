@@ -9,8 +9,8 @@
 
 -- Start training material
 CREATE OR REPLACE FUNCTION start_training_material(
-  p_employee_id UUID,
-  p_material_id UUID
+    p_employee_id UUID,
+    p_material_id UUID
 )
 RETURNS UUID AS $$
 DECLARE
@@ -55,10 +55,10 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Update training progress
 CREATE OR REPLACE FUNCTION update_training_progress(
-  p_progress_id UUID,
-  p_progress_percentage INTEGER DEFAULT NULL,
-  p_last_position_seconds INTEGER DEFAULT NULL,
-  p_time_spent_seconds INTEGER DEFAULT NULL
+    p_progress_id UUID,
+    p_progress_percentage INTEGER DEFAULT NULL,
+    p_last_position_seconds INTEGER DEFAULT NULL,
+    p_time_spent_seconds INTEGER DEFAULT NULL
 )
 RETURNS VOID AS $$
 BEGIN
@@ -74,10 +74,10 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Complete training material
 CREATE OR REPLACE FUNCTION complete_training_material(
-  p_progress_id UUID,
-  p_rating INTEGER DEFAULT NULL,
-  p_feedback_text TEXT DEFAULT NULL,
-  p_is_helpful BOOLEAN DEFAULT NULL
+    p_progress_id UUID,
+    p_rating INTEGER DEFAULT NULL,
+    p_feedback_text TEXT DEFAULT NULL,
+    p_is_helpful BOOLEAN DEFAULT NULL
 )
 RETURNS VOID AS $$
 DECLARE
@@ -116,16 +116,16 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Get employee training dashboard
 CREATE OR REPLACE FUNCTION get_employee_training_dashboard(
-  p_employee_id UUID
+    p_employee_id UUID
 )
 RETURNS TABLE (
-  total_materials INTEGER,
-  completed_materials INTEGER,
-  in_progress_materials INTEGER,
-  mandatory_pending INTEGER,
-  total_time_spent_seconds INTEGER,
-  avg_completion_rate DECIMAL(5,2),
-  certifications_expiring_soon INTEGER
+    total_materials INTEGER,
+    completed_materials INTEGER,
+    in_progress_materials INTEGER,
+    mandatory_pending INTEGER,
+    total_time_spent_seconds INTEGER,
+    avg_completion_rate DECIMAL(5, 2),
+    certifications_expiring_soon INTEGER
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -150,7 +150,7 @@ BEGIN
     SELECT COUNT(*) as expiring_soon
     FROM employee_certifications
     WHERE employee_id = p_employee_id
-      AND status = 'active'
+      AND active = true
       AND expiration_date IS NOT NULL
       AND expiration_date <= CURRENT_DATE + INTERVAL '30 days'
   )
@@ -169,18 +169,18 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Get recommended training materials for employee
 CREATE OR REPLACE FUNCTION get_recommended_training_materials(
-  p_employee_id UUID,
-  p_limit INTEGER DEFAULT 10
+    p_employee_id UUID,
+    p_limit INTEGER DEFAULT 10
 )
 RETURNS TABLE (
-  material_id UUID,
-  title TEXT,
-  description TEXT,
-  content_type TEXT,
-  difficulty_level TEXT,
-  video_duration_seconds INTEGER,
-  is_mandatory BOOLEAN,
-  relevance_score INTEGER
+    material_id UUID,
+    title TEXT,
+    description TEXT,
+    content_type TEXT,
+    difficulty_level TEXT,
+    video_duration_seconds INTEGER,
+    is_mandatory BOOLEAN,
+    relevance_score INTEGER
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -206,7 +206,7 @@ BEGIN
     -- Relevance score calculation
     (
       CASE WHEN tm.is_mandatory THEN 100 ELSE 0 END +
-      CASE WHEN ei.role = ANY(tm.required_for_roles) THEN 50 ELSE 0 END +
+      CASE WHEN ei.position = ANY(tm.required_for_roles) THEN 50 ELSE 0 END +
       CASE WHEN tm.difficulty_level = 'beginner' THEN 30 ELSE 0 END +
       (tm.avg_rating * 10)::INTEGER
     ) as relevance_score
@@ -226,16 +226,16 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Submit quiz attempt
 CREATE OR REPLACE FUNCTION submit_quiz_attempt(
-  p_employee_id UUID,
-  p_material_id UUID,
-  p_answers JSONB
+    p_employee_id UUID,
+    p_material_id UUID,
+    p_answers JSONB
 )
 RETURNS TABLE (
-  attempt_id UUID,
-  score_percentage DECIMAL(5,2),
-  passed BOOLEAN,
-  correct_count INTEGER,
-  total_count INTEGER
+    attempt_id UUID,
+    score_percentage DECIMAL(5, 2),
+    passed BOOLEAN,
+    correct_count INTEGER,
+    total_count INTEGER
 ) AS $$
 DECLARE
   v_attempt_id UUID;
@@ -329,8 +329,8 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Start onboarding for employee
 CREATE OR REPLACE FUNCTION start_employee_onboarding(
-  p_employee_id UUID,
-  p_flow_id UUID DEFAULT NULL
+    p_employee_id UUID,
+    p_flow_id UUID DEFAULT NULL
 )
 RETURNS UUID AS $$
 DECLARE
@@ -410,10 +410,10 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Complete onboarding step
 CREATE OR REPLACE FUNCTION complete_onboarding_step(
-  p_progress_id UUID,
-  p_step_id UUID,
-  p_skip BOOLEAN DEFAULT false,
-  p_skip_reason TEXT DEFAULT NULL
+    p_progress_id UUID,
+    p_step_id UUID,
+    p_skip BOOLEAN DEFAULT FALSE,
+    p_skip_reason TEXT DEFAULT NULL
 )
 RETURNS VOID AS $$
 DECLARE
@@ -496,18 +496,18 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Get employee onboarding status
 CREATE OR REPLACE FUNCTION get_employee_onboarding_status(
-  p_employee_id UUID
+    p_employee_id UUID
 )
 RETURNS TABLE (
-  progress_id UUID,
-  flow_name TEXT,
-  status TEXT,
-  progress_percentage INTEGER,
-  steps_completed INTEGER,
-  steps_total INTEGER,
-  current_step_title TEXT,
-  started_at TIMESTAMPTZ,
-  last_active_at TIMESTAMPTZ
+    progress_id UUID,
+    flow_name TEXT,
+    status TEXT,
+    progress_percentage INTEGER,
+    steps_completed INTEGER,
+    steps_total INTEGER,
+    current_step_title TEXT,
+    started_at TIMESTAMPTZ,
+    last_active_at TIMESTAMPTZ
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -537,16 +537,16 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Get contextual help for page
 CREATE OR REPLACE FUNCTION get_contextual_help(
-  p_employee_id UUID,
-  p_page_path TEXT
+    p_employee_id UUID,
+    p_page_path TEXT
 )
 RETURNS TABLE (
-  article_id UUID,
-  title TEXT,
-  summary TEXT,
-  category TEXT,
-  view_count INTEGER,
-  helpfulness_score DECIMAL(5,4)
+    article_id UUID,
+    title TEXT,
+    summary TEXT,
+    category TEXT,
+    view_count INTEGER,
+    helpfulness_score DECIMAL(5, 4)
 ) AS $$
 DECLARE
   v_company_id UUID;
@@ -577,17 +577,17 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Get active tooltips for page
 CREATE OR REPLACE FUNCTION get_page_tooltips(
-  p_employee_id UUID,
-  p_page_path TEXT
+    p_employee_id UUID,
+    p_page_path TEXT
 )
 RETURNS TABLE (
-  tooltip_id UUID,
-  element_id TEXT,
-  title TEXT,
-  content TEXT,
-  placement TEXT,
-  tooltip_type TEXT,
-  should_show BOOLEAN
+    tooltip_id UUID,
+    element_id TEXT,
+    title TEXT,
+    content TEXT,
+    placement TEXT,
+    tooltip_type TEXT,
+    should_show BOOLEAN
 ) AS $$
 DECLARE
   v_company_id UUID;
@@ -645,10 +645,10 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Record tooltip interaction
 CREATE OR REPLACE FUNCTION record_tooltip_interaction(
-  p_employee_id UUID,
-  p_tooltip_id UUID,
-  p_action TEXT,
-  p_snooze_days INTEGER DEFAULT 7
+    p_employee_id UUID,
+    p_tooltip_id UUID,
+    p_action TEXT,
+    p_snooze_days INTEGER DEFAULT 7
 )
 RETURNS VOID AS $$
 BEGIN
@@ -677,15 +677,15 @@ $$ LANGUAGE plpgsql SECURITY DEFINER;
 
 -- Check for expiring certifications
 CREATE OR REPLACE FUNCTION check_expiring_certifications(
-  p_company_id UUID,
-  p_days_before INTEGER DEFAULT 30
+    p_company_id UUID,
+    p_days_before INTEGER DEFAULT 30
 )
 RETURNS TABLE (
-  employee_id UUID,
-  employee_name TEXT,
-  certification_name TEXT,
-  expiration_date DATE,
-  days_until_expiry INTEGER
+    employee_id UUID,
+    employee_name TEXT,
+    certification_name TEXT,
+    expiration_date DATE,
+    days_until_expiry INTEGER
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -714,7 +714,7 @@ BEGIN
   -- Mark certifications as expired
   UPDATE employee_certifications
   SET status = 'expired'
-  WHERE status = 'active'
+  WHERE active = true
     AND expiration_date IS NOT NULL
     AND expiration_date < CURRENT_DATE;
 
@@ -723,7 +723,7 @@ BEGIN
   -- Mark certifications as pending renewal (30 days before)
   UPDATE employee_certifications
   SET status = 'pending_renewal'
-  WHERE status = 'active'
+  WHERE active = true
     AND expiration_date IS NOT NULL
     AND expiration_date BETWEEN CURRENT_DATE AND CURRENT_DATE + INTERVAL '30 days';
 

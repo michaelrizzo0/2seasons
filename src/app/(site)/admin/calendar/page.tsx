@@ -11,6 +11,17 @@ import listPlugin from "@fullcalendar/list";
 type Kind = "service" | "maintenance" | "install";
 type Tech = "Ava" | "Ben" | "Chris" | "Dana";
 
+type BookingResponse = {
+  id: string;
+  service_category: string;
+  customer_name?: string;
+  scheduled_start: string;
+  scheduled_end: string;
+  primary_tech_name?: string;
+  client_address?: string;
+  client_phone?: string;
+};
+
 type EventEx = {
   id: string;
   title: string;
@@ -49,7 +60,7 @@ export default function AdminCalendarPage() {
         const res = await fetch("/api/bookings");
         if (res.ok) {
           const data = await res.json();
-          const mapped: EventEx[] = data.bookings.map((b: any) => ({
+          const mapped: EventEx[] = data.bookings.map((b: BookingResponse) => ({
             id: b.id,
             title: `${b.service_category} – ${b.customer_name || "Unknown"}`,
             start: b.scheduled_start,
@@ -65,8 +76,8 @@ export default function AdminCalendarPage() {
           }));
           setEvents(mapped);
         }
-      } catch (err) {
-        console.error("Failed to load bookings:", err);
+      } catch (err: unknown) {
+        console.error("Failed to load bookings:", err instanceof Error ? err.message : String(err));
       }
     })();
   }, []);
@@ -76,7 +87,7 @@ export default function AdminCalendarPage() {
     const onResize = () => {
       const w = window.innerWidth;
       const desired = w < 720 ? "dayGridMonth" : "timeGridWeek";
-      setView((v) => (v === "timeGridDay" || v === "listYear" ? v : (desired as any)));
+      setView((v) => (v === "timeGridDay" || v === "listYear" ? v : desired));
       const api = calRef.current?.getApi();
       if (api && (api.view.type !== "timeGridDay" && api.view.type !== "listYear")) {
         api.changeView(desired);
@@ -135,8 +146,8 @@ export default function AdminCalendarPage() {
       } else {
         alert("Failed to delete booking");
       }
-    } catch (err) {
-      console.error("Failed to delete booking:", err);
+    } catch (err: unknown) {
+      console.error("Failed to delete booking:", err instanceof Error ? err.message : String(err));
       alert("Failed to delete booking");
     }
   }
@@ -145,10 +156,18 @@ export default function AdminCalendarPage() {
   function switchView(next: "day" | "week" | "month") {
     const api = calRef.current?.getApi();
     if (!api) return;
-    if (next === "day") api.changeView("timeGridDay");
-    if (next === "week") api.changeView("timeGridWeek");
-    if (next === "month") api.changeView("dayGridMonth");
-    setView(api.view.type as any);
+    if (next === "day") {
+      api.changeView("timeGridDay");
+      setView("timeGridDay");
+    }
+    if (next === "week") {
+      api.changeView("timeGridWeek");
+      setView("timeGridWeek");
+    }
+    if (next === "month") {
+      api.changeView("dayGridMonth");
+      setView("dayGridMonth");
+    }
   }
 
   const Seg = ({ id, label }: { id: "day" | "week" | "month"; label: string }) => {

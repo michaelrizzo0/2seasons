@@ -10,30 +10,31 @@ CREATE EXTENSION IF NOT EXISTS postgis;
 -- ============================================================================
 -- Stores GeoJSON polygon data for service boundaries
 CREATE TABLE IF NOT EXISTS service_area_polygons (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
-  -- Polygon data
-  name VARCHAR(100) NOT NULL,
-  description TEXT,
-  geojson JSONB NOT NULL, -- Full GeoJSON Feature with geometry and properties
-  geometry GEOGRAPHY(POLYGON, 4326) NOT NULL, -- PostGIS geometry for spatial queries
+    -- Polygon data
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    geojson JSONB NOT NULL, -- Full GeoJSON Feature with geometry and properties
+    -- PostGIS geometry for spatial queries
+    geometry GEOGRAPHY (POLYGON, 4326) NOT NULL,
 
-  -- Zone association
-  zone_id UUID, -- References service_area_zones
+    -- Zone association
+    zone_id UUID, -- References service_area_zones
 
-  -- Visual styling
-  fill_color VARCHAR(7) DEFAULT '#3b82f6', -- Hex color
-  fill_opacity DECIMAL(3,2) DEFAULT 0.2,
-  stroke_color VARCHAR(7) DEFAULT '#3b82f6',
-  stroke_width INTEGER DEFAULT 2,
-  stroke_opacity DECIMAL(3,2) DEFAULT 0.8,
+    -- Visual styling
+    fill_color VARCHAR(7) DEFAULT '#3b82f6', -- Hex color
+    fill_opacity DECIMAL(3, 2) DEFAULT 0.2,
+    stroke_color VARCHAR(7) DEFAULT '#3b82f6',
+    stroke_width INTEGER DEFAULT 2,
+    stroke_opacity DECIMAL(3, 2) DEFAULT 0.8,
 
-  -- Metadata
-  created_by UUID REFERENCES employees(id) ON DELETE SET NULL,
-  updated_by UUID REFERENCES employees(id) ON DELETE SET NULL,
-  is_active BOOLEAN DEFAULT TRUE,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    -- Metadata
+    created_by UUID REFERENCES employees (id) ON DELETE SET NULL,
+    updated_by UUID REFERENCES employees (id) ON DELETE SET NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT current_timestamp,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT current_timestamp
 );
 
 -- ============================================================================
@@ -41,40 +42,42 @@ CREATE TABLE IF NOT EXISTS service_area_polygons (
 -- ============================================================================
 -- Named zones with pricing tiers
 CREATE TABLE IF NOT EXISTS service_area_zones (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
-  -- Zone details
-  name VARCHAR(100) NOT NULL UNIQUE, -- 'Standard', 'Premium', 'Extended', etc.
-  description TEXT,
-  zone_type VARCHAR(50) NOT NULL DEFAULT 'standard', -- standard, premium, extended, custom
+    -- Zone details
+    -- 'Standard', 'Premium', 'Extended', etc.
+    name VARCHAR(100) NOT NULL UNIQUE,
+    description TEXT,
+    -- standard, premium, extended, custom
+    zone_type VARCHAR(50) NOT NULL DEFAULT 'standard',
 
-  -- Pricing configuration
-  base_fee DECIMAL(10,2) DEFAULT 0.00, -- Base service fee for this zone
-  per_mile_fee DECIMAL(10,2) DEFAULT 0.00, -- Additional per-mile fee
-  minimum_fee DECIMAL(10,2) DEFAULT 0.00, -- Minimum charge
+    -- Pricing configuration
+    base_fee DECIMAL(10, 2) DEFAULT 0.00, -- Base service fee for this zone
+    per_mile_fee DECIMAL(10, 2) DEFAULT 0.00, -- Additional per-mile fee
+    minimum_fee DECIMAL(10, 2) DEFAULT 0.00, -- Minimum charge
 
-  -- Distance-based pricing (from zone center/edge)
-  distance_tier_1_miles DECIMAL(6,2) DEFAULT 0, -- 0-5 miles
-  distance_tier_1_fee DECIMAL(10,2) DEFAULT 0.00,
-  distance_tier_2_miles DECIMAL(6,2) DEFAULT 0, -- 5-10 miles
-  distance_tier_2_fee DECIMAL(10,2) DEFAULT 0.00,
-  distance_tier_3_miles DECIMAL(6,2) DEFAULT 0, -- 10+ miles
-  distance_tier_3_fee DECIMAL(10,2) DEFAULT 0.00,
+    -- Distance-based pricing (from zone center/edge)
+    distance_tier_1_miles DECIMAL(6, 2) DEFAULT 0, -- 0-5 miles
+    distance_tier_1_fee DECIMAL(10, 2) DEFAULT 0.00,
+    distance_tier_2_miles DECIMAL(6, 2) DEFAULT 0, -- 5-10 miles
+    distance_tier_2_fee DECIMAL(10, 2) DEFAULT 0.00,
+    distance_tier_3_miles DECIMAL(6, 2) DEFAULT 0, -- 10+ miles
+    distance_tier_3_fee DECIMAL(10, 2) DEFAULT 0.00,
 
-  -- Center point for distance calculations
-  center_point GEOGRAPHY(POINT, 4326), -- Optional zone center
+    -- Center point for distance calculations
+    center_point GEOGRAPHY (POINT, 4326), -- Optional zone center
 
-  -- Operational settings
-  priority INTEGER DEFAULT 1, -- Higher priority zones checked first
-  requires_approval BOOLEAN DEFAULT FALSE, -- Jobs in this zone need approval
-  max_daily_jobs INTEGER, -- Optional limit on daily jobs in this zone
-  is_active BOOLEAN DEFAULT TRUE,
+    -- Operational settings
+    priority INTEGER DEFAULT 1, -- Higher priority zones checked first
+    requires_approval BOOLEAN DEFAULT FALSE, -- Jobs in this zone need approval
+    max_daily_jobs INTEGER, -- Optional limit on daily jobs in this zone
+    is_active BOOLEAN DEFAULT TRUE,
 
-  -- Metadata
-  created_by UUID REFERENCES employees(id) ON DELETE SET NULL,
-  updated_by UUID REFERENCES employees(id) ON DELETE SET NULL,
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP
+    -- Metadata
+    created_by UUID REFERENCES employees (id) ON DELETE SET NULL,
+    updated_by UUID REFERENCES employees (id) ON DELETE SET NULL,
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT current_timestamp,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT current_timestamp
 );
 
 -- ============================================================================
@@ -82,30 +85,30 @@ CREATE TABLE IF NOT EXISTS service_area_zones (
 -- ============================================================================
 -- ZIP code to zone mapping for quick lookups
 CREATE TABLE IF NOT EXISTS service_area_coverage (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
 
-  -- Location data
-  zip_code VARCHAR(10) NOT NULL,
-  city VARCHAR(100),
-  state VARCHAR(2),
-  county VARCHAR(100),
+    -- Location data
+    zip_code VARCHAR(10) NOT NULL,
+    city VARCHAR(100),
+    state VARCHAR(2),
+    county VARCHAR(100),
 
-  -- Zone assignment
-  zone_id UUID REFERENCES service_area_zones(id) ON DELETE CASCADE,
-  polygon_id UUID REFERENCES service_area_polygons(id) ON DELETE CASCADE,
+    -- Zone assignment
+    zone_id UUID REFERENCES service_area_zones (id) ON DELETE CASCADE,
+    polygon_id UUID REFERENCES service_area_polygons (id) ON DELETE CASCADE,
 
-  -- Geographic data
-  center_point GEOGRAPHY(POINT, 4326), -- ZIP code center point
+    -- Geographic data
+    center_point GEOGRAPHY (POINT, 4326), -- ZIP code center point
 
-  -- Operational
-  is_active BOOLEAN DEFAULT TRUE,
-  notes TEXT,
+    -- Operational
+    is_active BOOLEAN DEFAULT TRUE,
+    notes TEXT,
 
-  -- Metadata
-  created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
+    -- Metadata
+    created_at TIMESTAMP WITH TIME ZONE DEFAULT current_timestamp,
+    updated_at TIMESTAMP WITH TIME ZONE DEFAULT current_timestamp,
 
-  UNIQUE(zip_code, zone_id)
+    UNIQUE (zip_code, zone_id)
 );
 
 -- ============================================================================
@@ -113,25 +116,25 @@ CREATE TABLE IF NOT EXISTS service_area_coverage (
 -- ============================================================================
 -- Polygon indexes
 CREATE INDEX IF NOT EXISTS idx_service_area_polygons_zone
-  ON service_area_polygons(zone_id) WHERE is_active = true;
+ON service_area_polygons (zone_id) WHERE is_active = TRUE;
 CREATE INDEX IF NOT EXISTS idx_service_area_polygons_geometry
-  ON service_area_polygons USING GIST(geometry);
+ON service_area_polygons USING gist (geometry);
 CREATE INDEX IF NOT EXISTS idx_service_area_polygons_active
-  ON service_area_polygons(is_active);
+ON service_area_polygons (is_active);
 
 -- Zone indexes
 CREATE INDEX IF NOT EXISTS idx_service_area_zones_type
-  ON service_area_zones(zone_type) WHERE is_active = true;
+ON service_area_zones (zone_type) WHERE is_active = TRUE;
 CREATE INDEX IF NOT EXISTS idx_service_area_zones_priority
-  ON service_area_zones(priority DESC) WHERE is_active = true;
+ON service_area_zones (priority DESC) WHERE is_active = TRUE;
 
 -- Coverage indexes
 CREATE INDEX IF NOT EXISTS idx_service_area_coverage_zip
-  ON service_area_coverage(zip_code) WHERE is_active = true;
+ON service_area_coverage (zip_code) WHERE is_active = TRUE;
 CREATE INDEX IF NOT EXISTS idx_service_area_coverage_zone
-  ON service_area_coverage(zone_id) WHERE is_active = true;
+ON service_area_coverage (zone_id) WHERE is_active = TRUE;
 CREATE INDEX IF NOT EXISTS idx_service_area_coverage_point
-  ON service_area_coverage USING GIST(center_point) WHERE is_active = true;
+ON service_area_coverage USING gist (center_point) WHERE is_active = TRUE;
 
 -- ============================================================================
 -- TRIGGERS
@@ -146,19 +149,19 @@ END;
 $$ LANGUAGE plpgsql;
 
 CREATE TRIGGER update_service_area_polygons_updated_at
-  BEFORE UPDATE ON service_area_polygons
-  FOR EACH ROW
-  EXECUTE FUNCTION update_service_area_updated_at();
+BEFORE UPDATE ON service_area_polygons
+FOR EACH ROW
+EXECUTE FUNCTION update_service_area_updated_at();
 
 CREATE TRIGGER update_service_area_zones_updated_at
-  BEFORE UPDATE ON service_area_zones
-  FOR EACH ROW
-  EXECUTE FUNCTION update_service_area_updated_at();
+BEFORE UPDATE ON service_area_zones
+FOR EACH ROW
+EXECUTE FUNCTION update_service_area_updated_at();
 
 CREATE TRIGGER update_service_area_coverage_updated_at
-  BEFORE UPDATE ON service_area_coverage
-  FOR EACH ROW
-  EXECUTE FUNCTION update_service_area_updated_at();
+BEFORE UPDATE ON service_area_coverage
+FOR EACH ROW
+EXECUTE FUNCTION update_service_area_updated_at();
 
 -- ============================================================================
 -- FUNCTIONS
@@ -166,16 +169,16 @@ CREATE TRIGGER update_service_area_coverage_updated_at
 
 -- Function: Check if a point is within any active service area polygon
 CREATE OR REPLACE FUNCTION is_point_in_service_area(
-  p_longitude DECIMAL,
-  p_latitude DECIMAL
+    p_longitude DECIMAL,
+    p_latitude DECIMAL
 )
-RETURNS TABLE(
-  in_service_area BOOLEAN,
-  zone_id UUID,
-  zone_name VARCHAR(100),
-  polygon_id UUID,
-  polygon_name VARCHAR(100),
-  base_fee DECIMAL(10,2)
+RETURNS TABLE (
+    in_service_area BOOLEAN,
+    zone_id UUID,
+    zone_name VARCHAR(100),
+    polygon_id UUID,
+    polygon_name VARCHAR(100),
+    base_fee DECIMAL(10, 2)
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -241,16 +244,16 @@ $$ LANGUAGE plpgsql;
 
 -- Function: Calculate service fee based on location and zone
 CREATE OR REPLACE FUNCTION calculate_service_fee(
-  p_longitude DECIMAL,
-  p_latitude DECIMAL,
-  p_distance_miles DECIMAL DEFAULT 0
+    p_longitude DECIMAL,
+    p_latitude DECIMAL,
+    p_distance_miles DECIMAL DEFAULT 0
 )
-RETURNS TABLE(
-  zone_name VARCHAR(100),
-  base_fee DECIMAL(10,2),
-  distance_fee DECIMAL(10,2),
-  total_fee DECIMAL(10,2),
-  tier_applied VARCHAR(20)
+RETURNS TABLE (
+    zone_name VARCHAR(100),
+    base_fee DECIMAL(10, 2),
+    distance_fee DECIMAL(10, 2),
+    total_fee DECIMAL(10, 2),
+    tier_applied VARCHAR(20)
 ) AS $$
 DECLARE
   v_zone service_area_zones%ROWTYPE;
@@ -307,11 +310,11 @@ $$ LANGUAGE plpgsql;
 
 -- Function: Get zone statistics
 CREATE OR REPLACE FUNCTION get_zone_statistics(p_zone_id UUID)
-RETURNS TABLE(
-  zone_name VARCHAR(100),
-  total_polygons BIGINT,
-  total_zip_codes BIGINT,
-  coverage_area_sq_miles DECIMAL(12,2)
+RETURNS TABLE (
+    zone_name VARCHAR(100),
+    total_polygons BIGINT,
+    total_zip_codes BIGINT,
+    coverage_area_sq_miles DECIMAL(12, 2)
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -332,68 +335,68 @@ $$ LANGUAGE plpgsql;
 -- SEED DEFAULT ZONES
 -- ============================================================================
 INSERT INTO service_area_zones (
-  name,
-  description,
-  zone_type,
-  base_fee,
-  per_mile_fee,
-  minimum_fee,
-  distance_tier_1_miles,
-  distance_tier_1_fee,
-  distance_tier_2_miles,
-  distance_tier_2_fee,
-  distance_tier_3_miles,
-  distance_tier_3_fee,
-  priority,
-  is_active
+    name,
+    description,
+    zone_type,
+    base_fee,
+    per_mile_fee,
+    minimum_fee,
+    distance_tier_1_miles,
+    distance_tier_1_fee,
+    distance_tier_2_miles,
+    distance_tier_2_fee,
+    distance_tier_3_miles,
+    distance_tier_3_fee,
+    priority,
+    is_active
 ) VALUES
 (
-  'Standard Service Area',
-  'Primary service area with standard rates',
-  'standard',
-  0.00,
-  0.00,
-  0.00,
-  5.0,
-  0.00,
-  10.0,
-  25.00,
-  20.0,
-  50.00,
-  1,
-  true
+    'Standard Service Area',
+    'Primary service area with standard rates',
+    'standard',
+    0.00,
+    0.00,
+    0.00,
+    5.0,
+    0.00,
+    10.0,
+    25.00,
+    20.0,
+    50.00,
+    1,
+    TRUE
 ),
 (
-  'Premium Service Area',
-  'High-priority area with no additional fees',
-  'premium',
-  0.00,
-  0.00,
-  0.00,
-  0.0,
-  0.00,
-  0.0,
-  0.00,
-  0.0,
-  0.00,
-  2,
-  true
+    'Premium Service Area',
+    'High-priority area with no additional fees',
+    'premium',
+    0.00,
+    0.00,
+    0.00,
+    0.0,
+    0.00,
+    0.0,
+    0.00,
+    0.0,
+    0.00,
+    2,
+    TRUE
 ),
 (
-  'Extended Service Area',
-  'Extended coverage with travel fees',
-  'extended',
-  50.00,
-  2.50,
-  50.00,
-  10.0,
-  50.00,
-  20.0,
-  75.00,
-  30.0,
-  100.00,
-  0,
-  true
+    'Extended Service Area',
+    'Extended coverage with travel fees',
+    'extended',
+    50.00,
+    2.50,
+    50.00,
+    10.0,
+    50.00,
+    20.0,
+    75.00,
+    30.0,
+    100.00,
+    0,
+    TRUE
 )
 ON CONFLICT (name) DO NOTHING;
 
@@ -407,76 +410,90 @@ ALTER TABLE service_area_coverage ENABLE ROW LEVEL SECURITY;
 
 -- Policies for service_area_polygons
 CREATE POLICY "Employees can view active service area polygons"
-  ON service_area_polygons FOR SELECT
-  TO authenticated
-  USING (is_active = true);
+ON service_area_polygons FOR SELECT
+TO authenticated
+USING (is_active = TRUE);
 
 CREATE POLICY "Authorized employees can insert service area polygons"
-  ON service_area_polygons FOR INSERT
-  TO authenticated
-  WITH CHECK (
+ON service_area_polygons FOR INSERT
+TO authenticated
+WITH CHECK (
     EXISTS (
-      SELECT 1 FROM employees
-      WHERE employees.user_id = auth.uid()
-      AND (employees.permissions->>'service_areas_access' IN ('write', 'admin'))
+        SELECT 1 FROM employees
+        WHERE
+            employees.user_id = auth.uid()
+            AND (
+                employees.permissions
+                ->> 'service_areas_access' IN ('write', 'admin')
+            )
     )
-  );
+);
 
 CREATE POLICY "Authorized employees can update service area polygons"
-  ON service_area_polygons FOR UPDATE
-  TO authenticated
-  USING (
+ON service_area_polygons FOR UPDATE
+TO authenticated
+USING (
     EXISTS (
-      SELECT 1 FROM employees
-      WHERE employees.user_id = auth.uid()
-      AND (employees.permissions->>'service_areas_access' IN ('write', 'admin'))
+        SELECT 1 FROM employees
+        WHERE
+            employees.user_id = auth.uid()
+            AND (
+                employees.permissions
+                ->> 'service_areas_access' IN ('write', 'admin')
+            )
     )
-  );
+);
 
 CREATE POLICY "Admins can delete service area polygons"
-  ON service_area_polygons FOR DELETE
-  TO authenticated
-  USING (
+ON service_area_polygons FOR DELETE
+TO authenticated
+USING (
     EXISTS (
-      SELECT 1 FROM employees
-      WHERE employees.user_id = auth.uid()
-      AND employees.permissions->>'service_areas_access' = 'admin'
+        SELECT 1 FROM employees
+        WHERE
+            employees.user_id = auth.uid()
+            AND employees.permissions ->> 'service_areas_access' = 'admin'
     )
-  );
+);
 
 -- Policies for service_area_zones
 CREATE POLICY "Employees can view active service area zones"
-  ON service_area_zones FOR SELECT
-  TO authenticated
-  USING (is_active = true);
+ON service_area_zones FOR SELECT
+TO authenticated
+USING (is_active = TRUE);
 
 CREATE POLICY "Admins can manage service area zones"
-  ON service_area_zones FOR ALL
-  TO authenticated
-  USING (
+ON service_area_zones FOR ALL
+TO authenticated
+USING (
     EXISTS (
-      SELECT 1 FROM employees
-      WHERE employees.user_id = auth.uid()
-      AND employees.permissions->>'service_areas_access' = 'admin'
+        SELECT 1 FROM employees
+        WHERE
+            employees.user_id = auth.uid()
+            AND employees.permissions ->> 'service_areas_access' = 'admin'
     )
-  );
+);
 
 -- Policies for service_area_coverage
 CREATE POLICY "Employees can view service area coverage"
-  ON service_area_coverage FOR SELECT
-  TO authenticated
-  USING (is_active = true);
+ON service_area_coverage FOR SELECT
+TO authenticated
+USING (is_active = TRUE);
 
 CREATE POLICY "Authorized employees can manage service area coverage"
-  ON service_area_coverage FOR ALL
-  TO authenticated
-  USING (
+ON service_area_coverage FOR ALL
+TO authenticated
+USING (
     EXISTS (
-      SELECT 1 FROM employees
-      WHERE employees.user_id = auth.uid()
-      AND (employees.permissions->>'service_areas_access' IN ('write', 'admin'))
+        SELECT 1 FROM employees
+        WHERE
+            employees.user_id = auth.uid()
+            AND (
+                employees.permissions
+                ->> 'service_areas_access' IN ('write', 'admin')
+            )
     )
-  );
+);
 
 -- ============================================================================
 -- COMMENTS

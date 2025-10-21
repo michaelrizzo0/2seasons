@@ -7,17 +7,17 @@
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS saved_searches (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL,
-  name VARCHAR(200) NOT NULL,
-  description TEXT,
-  query JSONB NOT NULL,
-  is_favorite BOOLEAN DEFAULT FALSE,
-  use_count INTEGER DEFAULT 0,
-  last_used_at TIMESTAMPTZ,
-  created_at TIMESTAMPTZ DEFAULT NOW(),
-  updated_at TIMESTAMPTZ DEFAULT NOW(),
-  CONSTRAINT unique_user_search_name UNIQUE (user_id, name)
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL,
+    name VARCHAR(200) NOT NULL,
+    description TEXT,
+    query JSONB NOT NULL,
+    is_favorite BOOLEAN DEFAULT FALSE,
+    use_count INTEGER DEFAULT 0,
+    last_used_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT now(),
+    updated_at TIMESTAMPTZ DEFAULT now(),
+    CONSTRAINT unique_user_search_name UNIQUE (user_id, name)
 );
 
 -- Indexes for saved searches (skip if using employee_id instead of user_id)
@@ -92,76 +92,84 @@ END $$;
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS recent_searches (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL,
-  query TEXT NOT NULL,
-  entity VARCHAR(50),
-  result_count INTEGER DEFAULT 0,
-  clicked_result_id UUID,
-  searched_at TIMESTAMPTZ DEFAULT NOW()
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL,
+    query TEXT NOT NULL,
+    entity VARCHAR(50),
+    result_count INTEGER DEFAULT 0,
+    clicked_result_id UUID,
+    searched_at TIMESTAMPTZ DEFAULT now()
 );
 
 -- Indexes for recent searches
-CREATE INDEX idx_recent_searches_user_id ON recent_searches(user_id);
-CREATE INDEX idx_recent_searches_searched_at ON recent_searches(user_id, searched_at DESC);
-CREATE INDEX idx_recent_searches_query ON recent_searches(user_id, query);
+CREATE INDEX idx_recent_searches_user_id ON recent_searches (user_id);
+CREATE INDEX idx_recent_searches_searched_at ON recent_searches (
+    user_id, searched_at DESC
+);
+CREATE INDEX idx_recent_searches_query ON recent_searches (user_id, query);
 
 -- RLS Policies
 ALTER TABLE recent_searches ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Users can view own recent searches"
-  ON recent_searches FOR SELECT
-  USING (
-    user_id::text = auth.uid()::text
+ON recent_searches FOR SELECT
+USING (
+    user_id::TEXT = auth.uid()::TEXT
     OR
-    auth.jwt()->>'role' = 'service_role'
-  );
+    auth.jwt() ->> 'role' = 'service_role'
+);
 
 CREATE POLICY "Users can create own recent searches"
-  ON recent_searches FOR INSERT
-  WITH CHECK (
-    user_id::text = auth.uid()::text
+ON recent_searches FOR INSERT
+WITH CHECK (
+    user_id::TEXT = auth.uid()::TEXT
     OR
-    auth.jwt()->>'role' = 'service_role'
-  );
+    auth.jwt() ->> 'role' = 'service_role'
+);
 
 CREATE POLICY "Users can delete own recent searches"
-  ON recent_searches FOR DELETE
-  USING (
-    user_id::text = auth.uid()::text
+ON recent_searches FOR DELETE
+USING (
+    user_id::TEXT = auth.uid()::TEXT
     OR
-    auth.jwt()->>'role' = 'service_role'
-  );
+    auth.jwt() ->> 'role' = 'service_role'
+);
 
 CREATE POLICY "Users can update own recent searches"
-  ON recent_searches FOR UPDATE
-  USING (
-    user_id::text = auth.uid()::text
+ON recent_searches FOR UPDATE
+USING (
+    user_id::TEXT = auth.uid()::TEXT
     OR
-    auth.jwt()->>'role' = 'service_role'
-  );
+    auth.jwt() ->> 'role' = 'service_role'
+);
 
 -- ============================================================================
 -- SEARCH ANALYTICS
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS search_analytics (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL,
-  user_type VARCHAR(20) NOT NULL CHECK (user_type IN ('employee', 'customer')),
-  query TEXT NOT NULL,
-  entity VARCHAR(50),
-  filters JSONB DEFAULT '{}',
-  result_count INTEGER DEFAULT 0,
-  execution_time_ms INTEGER,
-  created_at TIMESTAMPTZ DEFAULT NOW()
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    user_id UUID NOT NULL,
+    user_type VARCHAR(20) NOT NULL CHECK (
+        user_type IN ('employee', 'customer')
+    ),
+    query TEXT NOT NULL,
+    entity VARCHAR(50),
+    filters JSONB DEFAULT '{}',
+    result_count INTEGER DEFAULT 0,
+    execution_time_ms INTEGER,
+    created_at TIMESTAMPTZ DEFAULT now()
 );
 
 -- Indexes for search analytics
-CREATE INDEX idx_search_analytics_user_id ON search_analytics(user_id);
-CREATE INDEX idx_search_analytics_created_at ON search_analytics(created_at DESC);
-CREATE INDEX idx_search_analytics_query ON search_analytics(query);
-CREATE INDEX idx_search_analytics_entity ON search_analytics(entity) WHERE entity IS NOT NULL;
+CREATE INDEX idx_search_analytics_user_id ON search_analytics (user_id);
+CREATE INDEX idx_search_analytics_created_at ON search_analytics (
+    created_at DESC
+);
+CREATE INDEX idx_search_analytics_query ON search_analytics (query);
+CREATE INDEX idx_search_analytics_entity ON search_analytics (
+    entity
+) WHERE entity IS NOT NULL;
 
 -- Partition by month for better performance (optional - uncomment if needed)
 -- SELECT create_hypertable('search_analytics', 'created_at', if_not_exists => TRUE);
@@ -170,16 +178,16 @@ CREATE INDEX idx_search_analytics_entity ON search_analytics(entity) WHERE entit
 ALTER TABLE search_analytics ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Service role can manage search analytics"
-  ON search_analytics FOR ALL
-  USING (auth.jwt()->>'role' = 'service_role');
+ON search_analytics FOR ALL
+USING (auth.jwt() ->> 'role' = 'service_role');
 
 CREATE POLICY "Users can view own search analytics"
-  ON search_analytics FOR SELECT
-  USING (
-    user_id::text = auth.uid()::text
+ON search_analytics FOR SELECT
+USING (
+    user_id::TEXT = auth.uid()::TEXT
     OR
-    auth.jwt()->>'role' = 'service_role'
-  );
+    auth.jwt() ->> 'role' = 'service_role'
+);
 
 -- ============================================================================
 -- POPULAR SEARCHES (Materialized View)
@@ -187,24 +195,26 @@ CREATE POLICY "Users can view own search analytics"
 
 CREATE MATERIALIZED VIEW IF NOT EXISTS popular_searches AS
 SELECT
-  query,
-  entity,
-  COUNT(*) as search_count,
-  AVG(result_count) as avg_results,
-  MAX(created_at) as last_searched
+    query,
+    entity,
+    count(*) AS search_count,
+    avg(result_count) AS avg_results,
+    max(created_at) AS last_searched
 FROM search_analytics
-WHERE created_at >= NOW() - INTERVAL '30 days'
+WHERE created_at >= now() - INTERVAL '30 days'
 GROUP BY query, entity
 ORDER BY search_count DESC
 LIMIT 100;
 
 -- Index on materialized view
-CREATE INDEX idx_popular_searches_count ON popular_searches(search_count DESC);
-CREATE INDEX idx_popular_searches_entity ON popular_searches(entity) WHERE entity IS NOT NULL;
+CREATE INDEX idx_popular_searches_count ON popular_searches (search_count DESC);
+CREATE INDEX idx_popular_searches_entity ON popular_searches (
+    entity
+) WHERE entity IS NOT NULL;
 
 -- Function to refresh popular searches
 CREATE OR REPLACE FUNCTION refresh_popular_searches()
-RETURNS void AS $$
+RETURNS VOID AS $$
 BEGIN
   REFRESH MATERIALIZED VIEW CONCURRENTLY popular_searches;
 END;
@@ -218,24 +228,28 @@ $$ LANGUAGE plpgsql;
 -- ============================================================================
 
 CREATE TABLE IF NOT EXISTS search_performance_metrics (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  metric_name VARCHAR(100) NOT NULL,
-  metric_value NUMERIC NOT NULL,
-  metric_unit VARCHAR(20),
-  tags JSONB DEFAULT '{}',
-  recorded_at TIMESTAMPTZ DEFAULT NOW()
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    metric_name VARCHAR(100) NOT NULL,
+    metric_value NUMERIC NOT NULL,
+    metric_unit VARCHAR(20),
+    tags JSONB DEFAULT '{}',
+    recorded_at TIMESTAMPTZ DEFAULT now()
 );
 
 -- Indexes
-CREATE INDEX idx_search_performance_metric_name ON search_performance_metrics(metric_name);
-CREATE INDEX idx_search_performance_recorded_at ON search_performance_metrics(recorded_at DESC);
+CREATE INDEX idx_search_performance_metric_name ON search_performance_metrics (
+    metric_name
+);
+CREATE INDEX idx_search_performance_recorded_at ON search_performance_metrics (
+    recorded_at DESC
+);
 
 -- RLS
 ALTER TABLE search_performance_metrics ENABLE ROW LEVEL SECURITY;
 
 CREATE POLICY "Service role can manage performance metrics"
-  ON search_performance_metrics FOR ALL
-  USING (auth.jwt()->>'role' = 'service_role');
+ON search_performance_metrics FOR ALL
+USING (auth.jwt() ->> 'role' = 'service_role');
 
 -- ============================================================================
 -- HELPER FUNCTIONS
@@ -245,13 +259,13 @@ CREATE POLICY "Service role can manage performance metrics"
  * Get user's most popular searches
  */
 CREATE OR REPLACE FUNCTION get_user_popular_searches(
-  p_user_id UUID,
-  p_limit INTEGER DEFAULT 10
+    p_user_id UUID,
+    p_limit INTEGER DEFAULT 10
 )
 RETURNS TABLE (
-  query TEXT,
-  search_count BIGINT,
-  last_searched TIMESTAMPTZ
+    query TEXT,
+    search_count BIGINT,
+    last_searched TIMESTAMPTZ
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -272,14 +286,14 @@ $$ LANGUAGE plpgsql;
  * Get search performance stats
  */
 CREATE OR REPLACE FUNCTION get_search_performance_stats(
-  p_days INTEGER DEFAULT 7
+    p_days INTEGER DEFAULT 7
 )
 RETURNS TABLE (
-  total_searches BIGINT,
-  unique_users BIGINT,
-  avg_execution_time_ms NUMERIC,
-  avg_results_per_search NUMERIC,
-  most_searched_entity VARCHAR
+    total_searches BIGINT,
+    unique_users BIGINT,
+    avg_execution_time_ms NUMERIC,
+    avg_results_per_search NUMERIC,
+    most_searched_entity VARCHAR
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -306,7 +320,7 @@ $$ LANGUAGE plpgsql;
  * Clean old search data (retention policy)
  */
 CREATE OR REPLACE FUNCTION cleanup_old_search_data()
-RETURNS void AS $$
+RETURNS VOID AS $$
 BEGIN
   -- Delete search analytics older than 1 year
   DELETE FROM search_analytics

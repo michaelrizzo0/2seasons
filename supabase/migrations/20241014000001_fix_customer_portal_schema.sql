@@ -21,23 +21,23 @@ SELECT * FROM customers;
 -- ============================================================================
 
 ALTER TABLE customers
-  ADD COLUMN IF NOT EXISTS password_hash TEXT,
-  ADD COLUMN IF NOT EXISTS email_verification_token TEXT,
-  ADD COLUMN IF NOT EXISTS reset_password_token TEXT,
-  ADD COLUMN IF NOT EXISTS reset_password_expires TIMESTAMPTZ,
-  ADD COLUMN IF NOT EXISTS last_login TIMESTAMPTZ,
-  ADD COLUMN IF NOT EXISTS is_portal_active BOOLEAN DEFAULT FALSE,
-  ADD COLUMN IF NOT EXISTS portal_created_at TIMESTAMPTZ;
+ADD COLUMN IF NOT EXISTS password_hash TEXT,
+ADD COLUMN IF NOT EXISTS email_verification_token TEXT,
+ADD COLUMN IF NOT EXISTS reset_password_token TEXT,
+ADD COLUMN IF NOT EXISTS reset_password_expires TIMESTAMPTZ,
+ADD COLUMN IF NOT EXISTS last_login TIMESTAMPTZ,
+ADD COLUMN IF NOT EXISTS is_portal_active BOOLEAN DEFAULT FALSE,
+ADD COLUMN IF NOT EXISTS portal_created_at TIMESTAMPTZ;
 
 -- Create index for email lookups (case-insensitive)
 CREATE INDEX IF NOT EXISTS idx_customers_email_lower
-  ON customers(LOWER(email))
-  WHERE deleted_at IS NULL;
+ON customers (LOWER(email))
+WHERE deleted_at IS NULL;
 
 -- Create index for portal active users
 CREATE INDEX IF NOT EXISTS idx_customers_portal_active
-  ON customers(is_portal_active)
-  WHERE deleted_at IS NULL AND is_portal_active = true;
+ON customers (is_portal_active)
+WHERE deleted_at IS NULL AND is_portal_active = TRUE;
 
 -- ============================================================================
 -- CRITICAL FIX #3: Fix customer_accounts table if it exists
@@ -269,35 +269,38 @@ DROP POLICY IF EXISTS "Customers can update own profile" ON customer_accounts;
 -- Update customers table RLS for dual portal access
 DROP POLICY IF EXISTS "Customers can view own profile" ON customers;
 CREATE POLICY "Customers can view own profile"
-  ON customers FOR SELECT
-  USING (
+ON customers FOR SELECT
+USING (
     -- Customer portal access (via Supabase Auth)
-    auth.uid()::text = id::text
+    auth.uid()::TEXT = id::TEXT
     OR
     -- Employee portal access (via JWT claims)
-    id::text = (current_setting('request.jwt.claims', true)::json->>'customer_id')
+    id::TEXT
+    = (CURRENT_SETTING('request.jwt.claims', TRUE)::JSON ->> 'customer_id')
     OR
     -- Service role bypass
-    auth.jwt()->>'role' = 'service_role'
-  );
+    auth.jwt() ->> 'role' = 'service_role'
+);
 
 DROP POLICY IF EXISTS "Customers can update own profile" ON customers;
 CREATE POLICY "Customers can update own profile"
-  ON customers FOR UPDATE
-  USING (
-    auth.uid()::text = id::text
+ON customers FOR UPDATE
+USING (
+    auth.uid()::TEXT = id::TEXT
     OR
-    id::text = (current_setting('request.jwt.claims', true)::json->>'customer_id')
+    id::TEXT
+    = (CURRENT_SETTING('request.jwt.claims', TRUE)::JSON ->> 'customer_id')
     OR
-    auth.jwt()->>'role' = 'service_role'
-  )
-  WITH CHECK (
-    auth.uid()::text = id::text
+    auth.jwt() ->> 'role' = 'service_role'
+)
+WITH CHECK (
+    auth.uid()::TEXT = id::TEXT
     OR
-    id::text = (current_setting('request.jwt.claims', true)::json->>'customer_id')
+    id::TEXT
+    = (CURRENT_SETTING('request.jwt.claims', TRUE)::JSON ->> 'customer_id')
     OR
-    auth.jwt()->>'role' = 'service_role'
-  );
+    auth.jwt() ->> 'role' = 'service_role'
+);
 
 -- ============================================================================
 -- AUDIT LOGGING: Track portal source for changes
@@ -305,10 +308,10 @@ CREATE POLICY "Customers can update own profile"
 
 -- Add column to track which portal made changes
 ALTER TABLE customers
-  ADD COLUMN IF NOT EXISTS last_modified_by_portal VARCHAR(20);
+ADD COLUMN IF NOT EXISTS last_modified_by_portal VARCHAR(20);
 
 -- Update trigger to track modification source
-CREATE OR REPLACE FUNCTION track_customer_modification_source()
+CREATE OR REPLACE FUNCTION TRACK_CUSTOMER_MODIFICATION_SOURCE()
 RETURNS TRIGGER AS $$
 BEGIN
   NEW.last_modified_by_portal :=
@@ -322,22 +325,22 @@ $$ LANGUAGE plpgsql;
 
 DROP TRIGGER IF EXISTS trigger_track_customer_modifications ON customers;
 CREATE TRIGGER trigger_track_customer_modifications
-  BEFORE UPDATE ON customers
-  FOR EACH ROW
-  EXECUTE FUNCTION track_customer_modification_source();
+BEFORE UPDATE ON customers
+FOR EACH ROW
+EXECUTE FUNCTION TRACK_CUSTOMER_MODIFICATION_SOURCE();
 
 -- ============================================================================
 -- MONITORING FUNCTIONS: Data integrity checks
 -- ============================================================================
 
 -- Function to check for customers with portal activity but no portal account
-CREATE OR REPLACE FUNCTION check_customers_missing_portal()
+CREATE OR REPLACE FUNCTION CHECK_CUSTOMERS_MISSING_PORTAL()
 RETURNS TABLE (
-  customer_id UUID,
-  customer_email TEXT,
-  has_bookings BOOLEAN,
-  has_invoices BOOLEAN,
-  customer_since DATE
+    customer_id UUID,
+    customer_email TEXT,
+    has_bookings BOOLEAN,
+    has_invoices BOOLEAN,
+    customer_since DATE
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -360,11 +363,11 @@ END;
 $$ LANGUAGE plpgsql;
 
 -- Function to check for duplicate emails
-CREATE OR REPLACE FUNCTION check_duplicate_customer_emails()
+CREATE OR REPLACE FUNCTION CHECK_DUPLICATE_CUSTOMER_EMAILS()
 RETURNS TABLE (
-  email_address TEXT,
-  customer_count BIGINT,
-  customer_ids UUID[]
+    email_address TEXT,
+    customer_count BIGINT,
+    customer_ids UUID []
 ) AS $$
 BEGIN
   RETURN QUERY
@@ -397,8 +400,8 @@ COMMENT ON VIEW clients IS 'Alias view for customers table to maintain backward 
 COMMENT ON COLUMN customers.password_hash IS 'Hashed password for customer portal authentication';
 COMMENT ON COLUMN customers.is_portal_active IS 'Indicates if customer has activated their portal account';
 COMMENT ON COLUMN customers.last_modified_by_portal IS 'Tracks which portal (employee_portal, customer_portal, system) last modified this record';
-COMMENT ON FUNCTION check_customers_missing_portal IS 'Identifies customers with activity who could benefit from portal access';
-COMMENT ON FUNCTION check_duplicate_customer_emails IS 'Detects email duplicates that need manual resolution';
+COMMENT ON FUNCTION CHECK_CUSTOMERS_MISSING_PORTAL IS 'Identifies customers with activity who could benefit from portal access';
+COMMENT ON FUNCTION CHECK_DUPLICATE_CUSTOMER_EMAILS IS 'Detects email duplicates that need manual resolution';
 
 -- ============================================================================
 -- COMPLETION LOG
